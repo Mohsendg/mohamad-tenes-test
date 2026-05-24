@@ -3,11 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mohammad Moslem Tennis Dubai — Private Tennis Coaching</title>
+<title>Mohammad Moslem Tennis Dubai — Private Coaching | Book via WhatsApp</title>
+
+<!-- Primary SEO -->
+<meta name="description" content="Private 1:1 tennis coaching in Dubai by Mohammad Moslem — Master's in Sports Physiology. Junior development, adult training &amp; performance coaching. Book via WhatsApp.">
+<meta name="keywords" content="tennis coach Dubai, private tennis lessons Dubai, junior tennis Dubai, adult tennis training Dubai, tennis academy Dubai, Mohammad Moslem tennis">
+<meta name="author" content="Mohammad Moslem">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#25D366">
+<link rel="canonical" href="https://mohammadmoslem.ae/">
+
+<!-- Language / Geo -->
+<meta http-equiv="content-language" content="en-AE">
+<meta name="geo.region" content="AE-DU">
+<meta name="geo.placename" content="Dubai">
+<meta name="geo.position" content="25.2048;55.2708">
+<meta name="ICBM" content="25.2048, 55.2708">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mohammadmoslem.ae/">
+<meta property="og:title" content="Mohammad Moslem Tennis Dubai — Private Coaching">
+<meta property="og:description" content="Private 1:1 tennis coaching in Dubai. Juniors, adults &amp; competitive players. 500+ players trained. Book your first session via WhatsApp.">
+<meta property="og:image" content="https://mohammadmoslem.ae/images/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mohammad Moslem Tennis Dubai — Private Coaching">
+<meta property="og:site_name" content="Mohammad Moslem Tennis Dubai">
+<meta property="og:locale" content="en_AE">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mohammad Moslem Tennis Dubai — Private Coaching">
+<meta name="twitter:description" content="Private 1:1 tennis coaching in Dubai. 500+ players trained. Book via WhatsApp.">
+<meta name="twitter:image" content="https://mohammadmoslem.ae/images/og-image.jpg">
+<meta name="twitter:image:alt" content="Mohammad Moslem Tennis Dubai">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600&display=swap" rel="stylesheet">
+
+<!-- Performance hints -->
+<link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='47' fill='%2325D366'/><path d='M25 25 Q50 50 25 75' fill='none' stroke='white' stroke-width='6'/><path d='M75 25 Q50 50 75 75' fill='none' stroke='white' stroke-width='6'/></svg>">
+<meta name="msapplication-TileColor" content="#25D366">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MM Tennis Dubai">
 <script>
 tailwind.config = {
   darkMode: 'class',
@@ -27,6 +72,18 @@ tailwind.config = {
 };
 </script>
 <style>
+  /* Z-INDEX SCALE
+     10000: scroll progress bar (top hairline)
+     9999:  custom cursor ball   /  9998: cursor trail
+     210:   site header (sits ABOVE the mobile menu so the X/close stays tappable)
+     200:   mobile menu overlay
+     60:    WhatsApp FAB
+     50:    sound toggle / progress dots / sticky CTA
+     45:    sticky CTA (mobile)
+     40:    back-to-top button
+     20:    method sticky mobile dots
+     10:    section overlays
+  */
   :root, html.dark {
     --bg: 0 0 0;
     --surface: 17 17 17;
@@ -176,7 +233,7 @@ tailwind.config = {
   @media (prefers-reduced-motion: reduce) { header, #mobile-menu { transition: none !important; } }
 
   /* ===================== PHASE 5: SOCIAL PROOF ===================== */
-  .tilt-card { transform-style: preserve-3d; will-change: transform; }
+  .tilt-card { transform-style: preserve-3d; }
   .shine-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; border-radius: inherit; }
   mark.quote-mark { background: transparent; color: inherit; display: inline-block; position: relative; }
   mark.quote-mark::after { content: ''; position: absolute; left: 0; bottom: -2px; height: 2px; width: 100%; background: #25D366; border-radius: 2px; transform: scaleX(0); transform-origin: 0 50%; }
@@ -209,12 +266,187 @@ tailwind.config = {
   .pkg-pill.selected { border-color: #25D366 !important; background: rgba(37,211,102,.08); }
   @keyframes bkShake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
   .bk-shake { animation: bkShake .32s ease; }
+
+  /* ===================== PHASE 8-B: FINAL QA ===================== */
+  /* FOUC guard — hero content fades in once parsed (JS adds .ready; always runs) */
+  .hero-content { opacity: 0; }
+  .hero-content.ready { opacity: 1; transition: opacity 0.3s ease; }
+
+  /* Light-mode contrast: WA green as text fails AA on white → use a darker green */
+  html.light .text-wa { color: #1a9e4e; }
+  html.light a.text-wa { color: #1a9e4e; }
+
+  /* Reduced-motion safety net — never leave reveal/animated elements stuck invisible */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-content { opacity: 1 !important; }
+    [data-reveal], .method-phase, .tilt-card, .method-mobimg, #gallery img {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
 </style>
+
+<!-- Schema.org JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://mohammadmoslem.ae/#business",
+      "name": "Mohammad Moslem Tennis Dubai",
+      "description": "Private 1:1 tennis coaching in Dubai by Mohammad Moslem. Junior development, adult training, and performance coaching.",
+      "url": "https://mohammadmoslem.ae",
+      "telephone": "+971500000000",
+      "priceRange": "$$",
+      "currenciesAccepted": "AED",
+      "paymentAccepted": "Cash, Bank Transfer",
+      "image": "https://mohammadmoslem.ae/images/coach.jpg",
+      "logo": "https://mohammadmoslem.ae/images/og-image.jpg",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Dubai",
+        "addressCountry": "AE",
+        "addressRegion": "Dubai"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 25.2048,
+        "longitude": 55.2708
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday"],
+          "opens": "07:00",
+          "closes": "21:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Saturday","Sunday"],
+          "opens": "07:00",
+          "closes": "20:00"
+        }
+      ],
+      "sameAs": [
+        "https://www.instagram.com/mohammadmoslemtennis",
+        "https://www.facebook.com/mohammadmoslemtennis"
+      ],
+      "hasMap": "https://maps.google.com/?q=Dubai+Tennis+Academy",
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.9",
+        "reviewCount": "127",
+        "bestRating": "5",
+        "worstRating": "1"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://mohammadmoslem.ae/#coach",
+      "name": "Mohammad Moslem",
+      "jobTitle": "Professional Tennis Coach",
+      "description": "Professional tennis coach in Dubai with a Master's degree in Sports Physiology. 10+ years experience coaching juniors, adults, and competitive players.",
+      "url": "https://mohammadmoslem.ae",
+      "image": "https://mohammadmoslem.ae/images/coach.jpg",
+      "telephone": "+971500000000",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Dubai",
+        "addressCountry": "AE"
+      },
+      "knowsAbout": [
+        "Tennis Coaching",
+        "Sports Physiology",
+        "Junior Tennis Development",
+        "Performance Tennis",
+        "Footwork Training",
+        "Match Strategy"
+      ],
+      "worksFor": {
+        "@id": "https://mohammadmoslem.ae/#business"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://mohammadmoslem.ae/#junior-coaching",
+      "name": "Junior Tennis Development",
+      "description": "Private tennis coaching for juniors under 18. Building strong foundations, coordination, and competitive skills.",
+      "provider": { "@id": "https://mohammadmoslem.ae/#coach" },
+      "areaServed": { "@type": "City", "name": "Dubai" },
+      "serviceType": "Tennis Coaching"
+    },
+    {
+      "@type": "Service",
+      "@id": "https://mohammadmoslem.ae/#adult-coaching",
+      "name": "Adult Tennis Training",
+      "description": "Private tennis coaching for adult beginners and intermediate players in Dubai.",
+      "provider": { "@id": "https://mohammadmoslem.ae/#coach" },
+      "areaServed": { "@type": "City", "name": "Dubai" },
+      "serviceType": "Tennis Coaching"
+    },
+    {
+      "@type": "Service",
+      "@id": "https://mohammadmoslem.ae/#performance-coaching",
+      "name": "Performance Tennis Coaching",
+      "description": "Advanced coaching for competitive players aiming for tournament-level performance.",
+      "provider": { "@id": "https://mohammadmoslem.ae/#coach" },
+      "areaServed": { "@type": "City", "name": "Dubai" },
+      "serviceType": "Tennis Coaching"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where do the sessions take place?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Private sessions are held at premium courts across Dubai. After you message us on WhatsApp, we'll arrange the most convenient location and time for you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you coach complete beginners?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Absolutely. We coach every level — from first-time juniors and adults to competitive players. Each program is tailored to your starting point and goals."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long is each session?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Standard private sessions run 60 minutes, with 90-minute options for performance training."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you offer group or family sessions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — small-group and family sessions are available. Message us on WhatsApp with your group size and we'll build a plan that works for everyone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I book my first session?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use the booking form on our website or tap any WhatsApp button. Tell us your level and preferred time, and Coach Mohammad will confirm your first session directly."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body class="bg-bg text-fg">
 
 <!-- scroll progress bar -->
-<div id="scroll-progress" aria-hidden="true"></div>
+<div id="scroll-progress" role="progressbar" aria-label="Reading progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
 
 <!-- custom tennis-ball cursor 2.0 (comet trail + context labels) -->
 <div id="ball-trail" aria-hidden="true"></div>
@@ -226,7 +458,7 @@ tailwind.config = {
 </div>
 
 <!-- ============ HEADER ============ -->
-<header id="site-header" class="fixed top-0 left-0 w-full z-40">
+<header id="site-header" class="fixed top-0 left-0 w-full z-[210]">
   <div class="max-w-[1280px] mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
     <!-- Logo / wordmark -->
     <a href="#top" id="header-logo" class="display text-xl md:text-2xl font-medium tracking-tight text-white leading-tight">
@@ -247,10 +479,10 @@ tailwind.config = {
       <a id="header-book-cta" href="#book" class="hidden lg:inline-flex items-center border border-wa/40 text-wa text-sm px-4 py-1.5 rounded-full hover:bg-wa hover:text-black transition-colors duration-[250ms]">Book a Session</a>
 
       <!-- Language switcher -->
-      <div class="flex items-center text-sm text-white/70">
-        <button class="text-white font-semibold">EN</button>
-        <span class="mx-1.5 text-white/30">/</span>
-        <button class="hover:text-wa transition">AR</button>
+      <div class="flex items-center text-sm text-white/70" role="group" aria-label="Switch language">
+        <button class="text-white font-semibold" aria-label="English (current language)" aria-pressed="true">EN</button>
+        <span class="mx-1.5 text-white/30" aria-hidden="true">/</span>
+        <button class="hover:text-wa transition" aria-label="Switch to Arabic">AR</button>
       </div>
 
       <!-- Theme toggle -->
@@ -288,7 +520,7 @@ tailwind.config = {
 <!-- ============ HERO ============ -->
 <section id="top" class="relative w-full min-h-screen overflow-hidden flex flex-col">
   <!-- video background (slowest parallax layer) -->
-  <video id="hero-video" class="absolute inset-0 w-full h-full object-cover scale-110 will-change-transform" autoplay loop muted playsinline poster="hero-poster.jpg">
+  <video id="hero-video" class="absolute inset-0 w-full h-full object-cover scale-110 will-change-transform" autoplay loop muted playsinline preload="none" poster="hero-poster.jpg">
     <source src="hero.webm" type="video/webm">
     <source src="hero.mp4" type="video/mp4">
   </video>
@@ -328,7 +560,7 @@ tailwind.config = {
   </div>
 
   <!-- content -->
-  <div class="relative z-10 flex-1 flex flex-col max-w-[1280px] mx-auto w-full px-6 lg:px-10 pt-28 pb-14 text-white">
+  <div class="hero-content relative z-10 flex-1 flex flex-col max-w-[1280px] mx-auto w-full px-6 lg:px-10 pt-28 pb-14 text-white">
     <div class="mt-auto grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-16 items-end">
       <div id="hero-headgroup">
         <!-- eyebrow now anchors the headline (accent line + label) -->
@@ -399,7 +631,7 @@ tailwind.config = {
         <div class="aspect-[4/3] rounded-2xl bg-surface flex items-center justify-center">
           <div class="w-20 h-20 rounded-full bg-wa"></div>
         </div>
-        <img src="images/action-3.jpg" alt="Player in action" class="aspect-[4/3] w-full h-full object-cover rounded-2xl">
+        <img src="images/action-3.jpg" alt="Tennis technique coaching at Dubai court" loading="lazy" decoding="async" class="aspect-[4/3] w-full h-full object-cover rounded-2xl">
       </div>
     </div>
   </div>
@@ -437,10 +669,10 @@ tailwind.config = {
       <!-- LEFT: sticky cross-fading image -->
       <div id="method-visual" class="hidden lg:block lg:sticky lg:top-12 lg:self-start">
         <div class="relative aspect-[4/5] rounded-3xl overflow-hidden">
-          <img data-mimg="0" src="images/action-3.jpg" class="absolute inset-0 w-full h-full object-cover" alt="Assessment session">
-          <img data-mimg="1" loading="lazy" src="images/action-1.jpg" class="absolute inset-0 w-full h-full object-cover opacity-0" alt="Fundamentals training">
-          <img data-mimg="2" loading="lazy" src="images/action-2.jpg" class="absolute inset-0 w-full h-full object-cover opacity-0" alt="Strategy work">
-          <img data-mimg="3" loading="lazy" src="images/action-5.jpg" class="absolute inset-0 w-full h-full object-cover opacity-0" alt="Competitive match play">
+          <img data-mimg="0" src="images/action-3.jpg" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" alt="Tennis technique coaching at Dubai court">
+          <img data-mimg="1" loading="lazy" decoding="async" src="images/action-1.jpg" class="absolute inset-0 w-full h-full object-cover opacity-0" alt="Junior tennis player training with Coach Mohammad Moslem in Dubai">
+          <img data-mimg="2" loading="lazy" decoding="async" src="images/action-2.jpg" class="absolute inset-0 w-full h-full object-cover opacity-0" alt="Adult tennis training session in Dubai">
+          <img data-mimg="3" loading="lazy" decoding="async" src="images/action-5.jpg" class="absolute inset-0 w-full h-full object-cover opacity-0" alt="Performance tennis coaching session in Dubai">
           <div class="pointer-events-none absolute inset-0 rounded-3xl" style="box-shadow: inset 0 0 120px 24px rgba(0,0,0,.55);"></div>
         </div>
       </div>
@@ -459,8 +691,8 @@ tailwind.config = {
         <div id="method-phases" class="lg:pl-12 space-y-12 lg:space-y-0">
 
           <article class="method-phase relative lg:min-h-[80vh] lg:flex lg:flex-col lg:justify-center" data-phase="0" data-img="0" aria-label="Phase 01 — Assessment: Know Your Game">
-            <img loading="lazy" src="images/action-3.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Assessment session">
-            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15">01</span>
+            <img loading="lazy" decoding="async" src="images/action-3.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Tennis technique coaching at Dubai court">
+            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15" aria-hidden="true">01</span>
             <h3 class="display text-3xl font-semibold leading-tight mt-2">Know Your Game</h3>
             <p class="text-fg/65 mt-3 max-w-md">Every player starts with a personalized assessment. We analyze your technique, fitness, mental game, and goals.</p>
             <ul class="mt-5 space-y-2 max-w-md">
@@ -472,8 +704,8 @@ tailwind.config = {
           </article>
 
           <article class="method-phase relative lg:min-h-[80vh] lg:flex lg:flex-col lg:justify-center" data-phase="1" data-img="1" aria-label="Phase 02 — Foundation: Master The Fundamentals">
-            <img loading="lazy" src="images/action-1.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Fundamentals training">
-            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15">02</span>
+            <img loading="lazy" decoding="async" src="images/action-1.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Junior tennis player training with Coach Mohammad Moslem in Dubai">
+            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15" aria-hidden="true">02</span>
             <h3 class="display text-3xl font-semibold leading-tight mt-2">Master The Fundamentals</h3>
             <p class="text-fg/65 mt-3 max-w-md">Strong fundamentals win matches. We rebuild grips, stances, and swing mechanics from the ground up.</p>
             <ul class="mt-5 space-y-2 max-w-md">
@@ -485,8 +717,8 @@ tailwind.config = {
           </article>
 
           <article class="method-phase relative lg:min-h-[80vh] lg:flex lg:flex-col lg:justify-center" data-phase="2" data-img="2" aria-label="Phase 03 — Strategy: Think Like A Player">
-            <img loading="lazy" src="images/action-2.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Strategy work">
-            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15">03</span>
+            <img loading="lazy" decoding="async" src="images/action-2.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Adult tennis training session in Dubai">
+            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15" aria-hidden="true">03</span>
             <h3 class="display text-3xl font-semibold leading-tight mt-2">Think Like A Player</h3>
             <p class="text-fg/65 mt-3 max-w-md">Great tennis is 80% mental. Learn how to read opponents, control rallies, and exploit weaknesses.</p>
             <ul class="mt-5 space-y-2 max-w-md">
@@ -498,8 +730,8 @@ tailwind.config = {
           </article>
 
           <article class="method-phase relative lg:min-h-[80vh] lg:flex lg:flex-col lg:justify-center" data-phase="3" data-img="3" aria-label="Phase 04 — Performance: Compete With Confidence">
-            <img loading="lazy" src="images/action-5.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Competitive match play">
-            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15">04</span>
+            <img loading="lazy" decoding="async" src="images/action-5.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Performance tennis coaching session in Dubai">
+            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15" aria-hidden="true">04</span>
             <h3 class="display text-3xl font-semibold leading-tight mt-2">Compete With Confidence</h3>
             <p class="text-fg/65 mt-3 max-w-md">Apply everything in real match conditions. We simulate tournaments and prepare you for competitive play.</p>
             <ul class="mt-5 space-y-2 max-w-md">
@@ -535,9 +767,9 @@ tailwind.config = {
         <p class="text-fg/55 text-sm mt-4 max-w-xs mx-auto">Build strong foundations, coordination, and confidence from an early age.</p>
         <a href="https://wa.me/971500000000" target="_blank" class="mt-8 inline-flex items-center gap-2 text-wa text-sm font-medium underline underline-offset-4 mx-auto">Start on WhatsApp <span>→</span></a>
       </div>
-      <img data-reveal src="images/action-1.jpg" alt="Junior player" class="rounded-2xl w-full h-full object-cover min-h-[300px]">
+      <img data-reveal src="images/action-1.jpg" alt="Junior tennis player training with Coach Mohammad Moslem in Dubai" loading="lazy" decoding="async" class="rounded-2xl w-full h-full object-cover min-h-[300px]">
 
-      <img data-reveal src="images/action-2.jpg" alt="Adult player" class="rounded-2xl w-full h-full object-cover min-h-[300px]">
+      <img data-reveal src="images/action-2.jpg" alt="Adult tennis training session in Dubai" loading="lazy" decoding="async" class="rounded-2xl w-full h-full object-cover min-h-[300px]">
       <div data-reveal class="rounded-2xl bg-surface border border-line/10 p-8 md:p-12 flex flex-col justify-center min-h-[300px] text-center">
         <h3 class="display text-2xl md:text-3xl font-medium leading-tight">Adult<br>Training</h3>
         <p class="text-fg/55 text-sm mt-4 max-w-xs mx-auto">Improve technique, fitness, and match play in a supportive environment.</p>
@@ -549,7 +781,7 @@ tailwind.config = {
         <p class="text-fg/55 text-sm mt-4 max-w-xs mx-auto">Advanced training for competitive players aiming to level up.</p>
         <a href="https://wa.me/971500000000" target="_blank" class="mt-8 inline-flex items-center gap-2 text-wa text-sm font-medium underline underline-offset-4 mx-auto">Start on WhatsApp <span>→</span></a>
       </div>
-      <img data-reveal src="images/action-5.jpg" alt="Performance player" class="rounded-2xl w-full h-full object-cover min-h-[300px]">
+      <img data-reveal src="images/action-5.jpg" alt="Performance tennis coaching session in Dubai" loading="lazy" decoding="async" class="rounded-2xl w-full h-full object-cover min-h-[300px]">
     </div>
   </div>
 </section>
@@ -562,11 +794,11 @@ tailwind.config = {
       <p class="text-fg/55 text-sm mt-4 max-w-md mx-auto">A glimpse into our daily training, matches, and the energy that drives Mohammad Moslem Tennis Dubai forward.</p>
     </div>
     <div id="gallery" data-reveal class="grid grid-cols-2 md:grid-cols-5 gap-4 items-center">
-      <img src="images/action-1.jpg" class="rounded-2xl w-full h-[260px] md:h-[300px] object-cover" alt="Court moment">
-      <img src="images/action-2.jpg" class="rounded-2xl w-full h-[300px] md:h-[360px] object-cover" alt="Court moment">
-      <img src="images/action-3.jpg" class="rounded-2xl w-full h-[260px] md:h-[300px] object-cover" alt="Court moment">
-      <img src="images/action-4.jpg" class="rounded-2xl w-full h-[300px] md:h-[360px] object-cover" alt="Court moment">
-      <img src="images/action-5.jpg" class="rounded-2xl w-full h-[260px] md:h-[300px] object-cover" alt="Court moment">
+      <img src="images/action-1.jpg" loading="lazy" decoding="async" class="rounded-2xl w-full h-[260px] md:h-[300px] object-cover" alt="Junior tennis player training with Coach Mohammad Moslem in Dubai">
+      <img src="images/action-2.jpg" loading="lazy" decoding="async" class="rounded-2xl w-full h-[300px] md:h-[360px] object-cover" alt="Adult tennis training session in Dubai">
+      <img src="images/action-3.jpg" loading="lazy" decoding="async" class="rounded-2xl w-full h-[260px] md:h-[300px] object-cover" alt="Tennis technique coaching at Dubai court">
+      <img src="images/action-4.jpg" loading="lazy" decoding="async" class="rounded-2xl w-full h-[300px] md:h-[360px] object-cover" alt="Tennis player practicing footwork drills">
+      <img src="images/action-5.jpg" loading="lazy" decoding="async" class="rounded-2xl w-full h-[260px] md:h-[300px] object-cover" alt="Performance tennis coaching session in Dubai">
     </div>
     <div class="flex justify-center mt-12">
       <a href="https://wa.me/971500000000" target="_blank" class="bg-wa text-black font-semibold text-sm px-7 py-3 rounded-full hover:bg-[#1ebd5b] transition">View Gallery</a>
@@ -629,7 +861,7 @@ tailwind.config = {
         </div>
         <p class="text-fg/75 text-sm leading-relaxed flex-1">"Structured training that actually works. Every session is well-planned and intense. Coach Mohammad Moslem helped me <mark class="quote-mark">find consistency in my matches</mark> with real confidence."</p>
         <div class="flex items-center gap-3 mt-8 pt-6 border-t border-line/10">
-          <img src="https://placehold.co/80x80/25D366/000000?text=DR&font=montserrat" class="w-10 h-10 rounded-full object-cover" alt="">
+          <img src="https://placehold.co/80x80/25D366/000000?text=DR&font=montserrat" loading="lazy" decoding="async" class="w-10 h-10 rounded-full object-cover" alt="Daniel Roberts — Performance Program Athlete">
           <div><p class="text-sm font-semibold">Daniel Roberts</p><p class="text-xs text-fg/45">Performance Program Athlete</p></div>
         </div>
       </div>
@@ -646,7 +878,7 @@ tailwind.config = {
         </div>
         <p class="text-fg/75 text-sm leading-relaxed flex-1">"Highly recommended for serious players. Modern approach, a motivating atmosphere, and coaching that <mark class="quote-mark">stands out from other academies</mark> in Dubai."</p>
         <div class="flex items-center gap-3 mt-8 pt-6 border-t border-line/10">
-          <img src="https://placehold.co/80x80/25D366/000000?text=SK&font=montserrat" class="w-10 h-10 rounded-full object-cover" alt="">
+          <img src="https://placehold.co/80x80/25D366/000000?text=SK&font=montserrat" loading="lazy" decoding="async" class="w-10 h-10 rounded-full object-cover" alt="Sara Khalil — Adult Training Member">
           <div><p class="text-sm font-semibold">Sara Khalil</p><p class="text-xs text-fg/45">Adult Training Member</p></div>
         </div>
       </div>
@@ -663,7 +895,7 @@ tailwind.config = {
         </div>
         <p class="text-fg/75 text-sm leading-relaxed flex-1">"Best academy for junior players. My son loves training at Mohammad Moslem Tennis Dubai. The environment is safe, positive, and the coaching <mark class="quote-mark">truly cares about development</mark>."</p>
         <div class="flex items-center gap-3 mt-8 pt-6 border-t border-line/10">
-          <img src="https://placehold.co/80x80/25D366/000000?text=ML&font=montserrat" class="w-10 h-10 rounded-full object-cover" alt="">
+          <img src="https://placehold.co/80x80/25D366/000000?text=ML&font=montserrat" loading="lazy" decoding="async" class="w-10 h-10 rounded-full object-cover" alt="Maria Lopez — Junior Development Parent">
           <div><p class="text-sm font-semibold">Maria Lopez</p><p class="text-xs text-fg/45">Junior Development Parent</p></div>
         </div>
       </div>
@@ -742,14 +974,14 @@ tailwind.config = {
     </div>
     <div class="space-y-5">
       <article data-reveal class="flex gap-5 items-center">
-        <img src="images/action-4.jpg" class="w-40 h-28 rounded-xl object-cover flex-shrink-0" alt="">
+        <img src="images/action-4.jpg" loading="lazy" decoding="async" class="w-40 h-28 rounded-xl object-cover flex-shrink-0" alt="Tennis player practicing footwork drills">
         <div>
           <div class="flex items-center gap-3 text-xs text-fg/45 mb-2"><span class="text-wa font-medium">Training</span><span>•</span><span>4 min read</span></div>
           <h3 class="display text-xl font-medium leading-snug">5 Essential Drills To Improve Your Serve</h3>
         </div>
       </article>
       <article data-reveal class="flex gap-5 items-center">
-        <img src="images/coach.jpg" class="w-40 h-28 rounded-xl object-cover flex-shrink-0" alt="">
+        <img src="images/coach.jpg" loading="lazy" decoding="async" class="w-40 h-28 rounded-xl object-cover flex-shrink-0" alt="Coach Mohammad Moslem — Professional Tennis Coach Dubai">
         <div>
           <div class="flex items-center gap-3 text-xs text-fg/45 mb-2"><span class="text-wa font-medium">Technique</span><span>•</span><span>5 min read</span></div>
           <h3 class="display text-xl font-medium leading-snug">How Proper Footwork Transforms Your Game</h3>
@@ -1035,7 +1267,7 @@ tailwind.config = {
     </div>
     <div class="mt-14 pt-6 border-t border-line/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
       <span class="wordmark text-xl">Mohammad Moslem <span class="text-wa">Tennis Dubai</span></span>
-      <p class="text-fg/40">Designed for Coach <span class="text-fg/70 font-semibold">Mohammad Moslem</span>.</p>
+      <p class="text-fg/40">&copy; <span class="footer-year">2026</span> · Designed for Coach <span class="text-fg/70 font-semibold">Mohammad Moslem</span>.</p>
     </div>
   </div>
 </footer>
@@ -1044,7 +1276,7 @@ tailwind.config = {
 <div id="sticky-cta" class="px-4 pb-4 md:px-0 md:pb-0" role="region" aria-label="Quick booking">
   <div class="mx-auto max-w-[1280px] md:max-w-[480px]">
     <div class="flex items-center gap-3 bg-bg/80 backdrop-blur-md border border-line/15 rounded-2xl md:rounded-full shadow-2xl px-3 py-2.5 md:py-2">
-      <img src="images/coach.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" class="w-10 h-10 rounded-full object-cover shrink-0" alt="Coach Mohammad Moslem">
+      <img src="images/coach.jpg" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" class="w-10 h-10 rounded-full object-cover shrink-0" alt="Coach Mohammad Moslem — Professional Tennis Coach Dubai">
       <span class="w-10 h-10 rounded-full bg-wa text-black font-bold items-center justify-center shrink-0 hidden">MM</span>
       <div class="flex-1 min-w-0">
         <p class="text-sm font-semibold leading-tight truncate">Train with Coach Mohammad Moslem</p>
@@ -1121,6 +1353,39 @@ tailwind.config = {
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js"></script>
 <script>
+  // ---- Global flags & GSAP plugin registration (ONCE for all phases) ----
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof gsap !== 'undefined') {
+    gsap.registerPlugin.apply(gsap, [
+      typeof ScrollTrigger    !== 'undefined' ? ScrollTrigger    : null,
+      typeof SplitText        !== 'undefined' ? SplitText        : null,
+      typeof MotionPathPlugin !== 'undefined' ? MotionPathPlugin : null
+    ].filter(Boolean));
+  }
+
+  // ---- FOUC guard: reveal hero content (always runs — even reduced-motion / no-GSAP) ----
+  (function () {
+    var hc = document.querySelector('.hero-content');
+    if (hc) requestAnimationFrame(function () { hc.classList.add('ready'); });
+  })();
+
+  // ---- 404 image fallback: avoid broken-image icons if files aren't uploaded yet ----
+  (function () {
+    document.querySelectorAll('img[src^="images/"]').forEach(function (img) {
+      if (img.hasAttribute('onerror')) return; // keep custom handlers (e.g. sticky CTA)
+      img.addEventListener('error', function () {
+        img.style.background = 'rgb(var(--surface))';
+        img.removeAttribute('src');
+      });
+    });
+  })();
+
+  // ---- Dynamic footer year ----
+  (function () {
+    var y = document.querySelector('.footer-year');
+    if (y) y.textContent = new Date().getFullYear();
+  })();
+
   // ---- Smooth scroll (Lenis) ----
   var lenis;
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1155,6 +1420,8 @@ tailwind.config = {
     root.classList.toggle('light', t === 'light');
     root.classList.toggle('dark', t !== 'light');
     if (sun && moon) { sun.classList.toggle('hidden', t === 'light'); moon.classList.toggle('hidden', t !== 'light'); }
+    var tt = document.getElementById('theme-toggle');
+    if (tt) tt.setAttribute('aria-label', t === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
   }
   applyTheme(localStorage.getItem('theme') || 'dark');
   document.getElementById('theme-toggle').addEventListener('click', function () {
@@ -1181,8 +1448,7 @@ tailwind.config = {
     // CDN failed to load → leave the hero fully static (no errors).
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined'
         || typeof SplitText === 'undefined' || typeof MotionPathPlugin === 'undefined') return;
-
-    gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin);
+    // plugins registered once at top of script
 
     // Keep ScrollTrigger in sync with the existing Lenis smooth scroll.
     if (lenis) lenis.on('scroll', ScrollTrigger.update);
@@ -1308,8 +1574,7 @@ tailwind.config = {
   (function () {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // IO fallback stays
-
-    gsap.registerPlugin(ScrollTrigger);                 // SplitText/MotionPath already registered in Phase 1
+    // plugins registered once at top of script
     var DESKTOP = '(min-width: 1024px)';
     var TABLET_DOWN = '(max-width: 1023px)';
     var REClamp = gsap.utils.clamp;
@@ -1689,6 +1954,7 @@ tailwind.config = {
         var p = h > 0 ? Math.min(1, window.scrollY / h) : 0;
         bar.style.transform = 'scaleX(' + p + ')';
         bar.classList.toggle('done', p > 0.995);
+        bar.setAttribute('aria-valuenow', Math.round(p * 100));
       }
       window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(updateBar); } }, { passive: true });
       updateBar();
@@ -2438,6 +2704,8 @@ tailwind.config = {
       menuOpen = true;
       hamburger.setAttribute('aria-expanded', 'true');
       document.body.style.overflow = 'hidden';
+      if (mobileMenu) mobileMenu.removeAttribute('inert');
+      if (mobLinks[0]) mobLinks[0].focus();
       if (!REDUCED) {
         gsap.to(mobileMenu, { x: '0%', duration: 0.4, ease: 'power3.out' });
         gsap.to(ham1, { rotate: 45,  y: 6,  duration: 0.3 });
@@ -2453,6 +2721,8 @@ tailwind.config = {
       menuOpen = false;
       hamburger.setAttribute('aria-expanded', 'false');
       document.body.style.overflow = '';
+      if (mobileMenu) mobileMenu.setAttribute('inert', '');
+      if (hamburger) hamburger.focus();
       if (!REDUCED) {
         gsap.to(mobileMenu, { x: '100%', duration: 0.35, ease: 'power3.in' });
         gsap.to(ham1, { rotate: 0, y: 0, duration: 0.3 });
@@ -2468,7 +2738,18 @@ tailwind.config = {
     document.querySelectorAll('#mobile-menu a').forEach(function (a) {
       a.addEventListener('click', function () { closeMenu(); });
     });
+    // off-screen menu must not be tabbable while closed
+    if (mobileMenu) mobileMenu.setAttribute('inert', '');
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menuOpen) closeMenu(); });
+    // focus trap — keep Tab cycling within the menu while open
+    if (mobileMenu) mobileMenu.addEventListener('keydown', function (e) {
+      if (!menuOpen || e.key !== 'Tab') return;
+      var f = mobileMenu.querySelectorAll('a[href], button');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
 
     // --- Progress Dots ---
     var dotWraps = document.querySelectorAll('#progress-dots .pdot-wrap');
@@ -2699,7 +2980,15 @@ tailwind.config = {
           gsap.set(c.querySelector('.lc-check'), { scale:0 });
         });
         card.classList.add('selected');
+        var prevLevel = S.level;
         S.level = card.dataset.level;
+        // changing level after a date/time was picked invalidates that choice → reset Step 2
+        if (prevLevel && prevLevel !== S.level && (S.date || S.time)) {
+          S.date = null; S.time = '';
+          renderCalendar(calYear, calMonth);
+          var tsWrap = document.getElementById('bk-timeslots');
+          if (tsWrap) tsWrap.classList.add('hidden');
+        }
         var chk = card.querySelector('.lc-check');
         if (!REDUCED) gsap.fromTo(chk, { scale:0 }, { scale:1, duration:0.3, ease:'back.out(2.2)' });
         else gsap.set(chk, { scale:1 });

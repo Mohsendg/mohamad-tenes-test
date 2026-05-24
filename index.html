@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohammad Moslem Tennis Dubai — Private Tennis Coaching</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        wa: '#25D366',
+        bg: 'rgb(var(--bg) / <alpha-value>)',
+        surface: 'rgb(var(--surface) / <alpha-value>)',
+        surface2: 'rgb(var(--surface2) / <alpha-value>)',
+        fg: 'rgb(var(--fg) / <alpha-value>)',
+        line: 'rgb(var(--line) / <alpha-value>)',
+      },
+      fontFamily: { display: ['Inter','sans-serif'], sans: ['Inter','sans-serif'] },
+    },
+  },
+};
+</script>
+<style>
+  :root, html.dark {
+    --bg: 0 0 0;
+    --surface: 17 17 17;
+    --surface2: 10 10 10;
+    --fg: 255 255 255;
+    --line: 255 255 255;
+  }
+  html.light {
+    --bg: 245 245 243;
+    --surface: 255 255 255;
+    --surface2: 238 238 235;
+    --fg: 12 12 12;
+    --line: 0 0 0;
+  }
+  body { background: rgb(var(--bg)); color: rgb(var(--fg)); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; transition: background .4s ease, color .4s ease; }
+  .display { font-family:'Inter',sans-serif; font-weight:700; letter-spacing:-0.02em; }
+  .wordmark { font-family:'Inter',sans-serif; font-weight:800; letter-spacing:-0.04em; line-height:0.8; }
+  .headline { font-family:'Inter',sans-serif; font-weight:800; letter-spacing:-0.03em; }
+  .serif-it { font-family:'Inter',sans-serif; font-style:italic; font-weight:500; }
+
+  /* reveal on scroll */
+  [data-reveal] { opacity:0; transform: translateY(34px); transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
+  [data-reveal].in { opacity:1; transform:none; }
+
+  /* marquee — GSAP-driven (scroll-velocity reactive); static if motion is reduced */
+
+  /* custom tennis-ball cursor (desktop, fine pointer only) */
+  #ball-cursor { display:none; position: fixed; top:0; left:0; pointer-events:none; z-index:9999; will-change: transform; }
+  @media (pointer:fine) and (min-width: 1024px) {
+    html.ball-cursor-on * { cursor: none !important; }
+    html.ball-cursor-on #ball-cursor { display:block; }
+    html.ball-cursor-on #ball-trail { display:block; }
+  }
+
+  /* WhatsApp FAB pulse */
+  @keyframes wapulse { 0% { box-shadow:0 0 0 0 rgba(37,211,102,.45); } 70% { box-shadow:0 0 0 14px rgba(37,211,102,0); } 100% { box-shadow:0 0 0 0 rgba(37,211,102,0); } }
+  .wa-fab { animation: wapulse 2.4s infinite; }
+
+  details > summary { list-style:none; cursor:pointer; }
+  details > summary::-webkit-details-marker { display:none; }
+  details[open] .faq-plus { transform: rotate(45deg); }
+  html { scroll-behavior: auto; }
+
+  /* Phase 2: FAQ summary click ripple (CSS only) */
+  #faq summary { position: relative; overflow: hidden; }
+  #faq summary::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(circle at center, rgba(37,211,102,0.22), transparent 62%);
+    opacity: 0; transform: scale(0.2); pointer-events: none;
+  }
+  #faq summary:active::after { opacity: 1; transform: scale(1); transition: transform .55s ease-out, opacity .8s ease-out; }
+
+  /* ===================== PHASE 3 ===================== */
+  /* scroll progress bar */
+  #scroll-progress { position: fixed; top: 0; left: 0; height: 2px; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: #25D366; z-index: 10000; will-change: transform; }
+  @media (max-width: 767px) { #scroll-progress { height: 3px; } }
+  #scroll-progress.done { box-shadow: 0 0 12px 1px rgba(37,211,102,.75); }
+
+  /* cursor 2.0 */
+  #cursor-ball { position: relative; width: 22px; height: 22px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #cursor-ball svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #cursor-label { position: relative; z-index: 2; font-size: 11px; font-weight: 800; color: #06250f; opacity: 0; white-space: nowrap; text-transform: uppercase; letter-spacing: .03em; }
+  #ball-cursor.is-label #cursor-ball { background: #25D366; }
+  #ball-cursor.is-label #cursor-ball svg { opacity: 0; }
+  #ball-cursor.is-label #cursor-label { opacity: 1; }
+  #ball-trail { display: none; position: fixed; top: 0; left: 0; width: 8px; height: 8px; border-radius: 9999px; background: rgba(37,211,102,.5); pointer-events: none; z-index: 9998; will-change: transform; }
+
+  /* ripple (works on all devices) */
+  .ripple-host { position: relative; overflow: hidden; }
+  .ripple { position: absolute; border-radius: 9999px; background: rgba(255,255,255,.45); transform: translate(-50%,-50%) scale(0); pointer-events: none; }
+
+  /* gradient sweep on primary CTAs */
+  .cta-sweep { position: relative; overflow: hidden; }
+  .cta-sweep::before { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 32%, rgba(255,255,255,.35) 50%, transparent 68%); transform: translateX(-130%); transition: transform .6s ease; pointer-events: none; }
+  .cta-sweep:hover::before { transform: translateX(130%); }
+
+  /* form micro-interactions */
+  .field-wrap { position: relative; }
+  .field-focus { box-shadow: 0 0 0 3px rgba(37,211,102,.20); border-color: #25D366 !important; }
+  .field-check { position: absolute; right: 14px; top: 50%; margin-top: -9px; opacity: 0; transition: opacity .3s, transform .3s; transform: scale(.6); color: #25D366; pointer-events: none; }
+  .field-check.show { opacity: 1; transform: scale(1); }
+  .field-error { border-color: #ef4444 !important; box-shadow: 0 0 0 3px rgba(239,68,68,.15); }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+  .shake { animation: shake .3s; }
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(0,0,0,.25); border-top-color: #000; border-radius: 9999px; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .lbl-active { color: #25D366 !important; transform: translateY(-1px); transition: color .2s, transform .2s; }
+
+  /* sticky CTA */
+  #sticky-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; transform: translateY(130%); }
+  @media (min-width: 768px) { #sticky-cta { left: 50%; right: auto; bottom: 24px; transform: translate(-50%, 160%); } }
+
+  /* global text-link underline draw */
+  .lnk { position: relative; }
+  .lnk::after { content: ''; position: absolute; left: 0; bottom: -2px; height: 1px; width: 100%; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform .3s ease; }
+  .lnk:hover::after { transform: scaleX(1); }
+
+  /* FAQ click flash */
+  @keyframes faqflash { 0%{background-color:rgba(37,211,102,0)} 30%{background-color:rgba(37,211,102,.06)} 100%{background-color:rgba(37,211,102,0)} }
+  .faq-flash { animation: faqflash .5s ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #ball-cursor, #ball-trail { display: none !important; }
+    .cta-sweep::before { display: none; }
+  }
+
+  /* ===================== PHASE 4: METHOD ===================== */
+  .method-dot { transition: transform .3s, background-color .3s, opacity .3s; }
+  .method-dot.is-on { background-color: #25D366 !important; transform: scale(1.5); opacity: 1 !important; }
+
+  /* ===================== PHASE 6: SMART HEADER ===================== */
+  /* header starts transparent (over hero video), switches to fixed by JS */
+  header { transition: background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease, -webkit-backdrop-filter 0.4s ease; border-bottom: 1px solid transparent; }
+  .header-scrolled {
+    background: rgba(0,0,0,0.75) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+  }
+  html.light .header-scrolled {
+    background: rgba(245,245,243,0.90) !important;
+    border-bottom: 1px solid rgba(0,0,0,0.08) !important;
+  }
+  /* active nav dot */
+  .nav-dot-indicator { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%) scale(0); width: 4px; height: 4px; border-radius: 9999px; background: #25D366; transition: transform 0.25s cubic-bezier(.16,1,.3,1); pointer-events: none; }
+  /* mobile menu overlay */
+  #mobile-menu { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: flex; flex-direction: column; justify-content: center; padding: 2rem; transform: translateX(100%); }
+  html.light #mobile-menu { background: rgba(245,245,243,0.97); }
+  /* progress dots nav */
+  #progress-dots { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 50; display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .pdot-line { width: 1px; height: 20px; background: rgba(255,255,255,0.1); }
+  html.light .pdot-line { background: rgba(0,0,0,0.1); }
+  .pdot-wrap { position: relative; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; cursor: pointer; }
+  .pdot { width: 6px; height: 6px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.35); transition: background 0.3s, transform 0.3s, border-color 0.3s; }
+  html.light .pdot { border-color: rgba(0,0,0,0.3); }
+  .pdot.active { background: #25D366; border-color: #25D366; transform: scale(1.55); }
+  .pdot-tooltip { position: absolute; right: calc(100% + 10px); background: rgba(0,0,0,0.85); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 6px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(6px); transition: opacity 0.2s, transform 0.2s; }
+  html.light .pdot-tooltip { background: rgba(30,30,30,0.9); }
+  .pdot-wrap:hover .pdot-tooltip { opacity: 1; transform: translateX(0); }
+  /* back to top */
+  #back-to-top { position: fixed; bottom: 20px; left: 20px; z-index: 40; width: 40px; height: 40px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.15); background: rgb(var(--surface)); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.6); cursor: pointer; opacity: 0; pointer-events: none; transform: scale(0.8); transition: border-color 0.2s, color 0.2s, background 0.2s; }
+  #back-to-top.visible { opacity: 1; pointer-events: auto; transform: scale(1); }
+  #back-to-top:hover { border-color: #25D366; color: #25D366; }
+  html.light #back-to-top { border-color: rgba(0,0,0,0.15); color: rgba(0,0,0,0.5); }
+  html.light #back-to-top:hover { border-color: #25D366; color: #25D366; }
+  @media (max-width:767px) { #back-to-top { width: 36px; height: 36px; } #progress-dots { display: none; } }
+  @media (prefers-reduced-motion: reduce) { header, #mobile-menu { transition: none !important; } }
+
+  /* ===================== PHASE 5: SOCIAL PROOF ===================== */
+  .tilt-card { transform-style: preserve-3d; will-change: transform; }
+  .shine-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; border-radius: inherit; }
+  mark.quote-mark { background: transparent; color: inherit; display: inline-block; position: relative; }
+  mark.quote-mark::after { content: ''; position: absolute; left: 0; bottom: -2px; height: 2px; width: 100%; background: #25D366; border-radius: 2px; transform: scaleX(0); transform-origin: 0 50%; }
+  mark.quote-mark.mark-in::after { transform: scaleX(1); transition: transform .55s cubic-bezier(.16,1,.3,1) .15s; }
+  .stat-icon-lbl { position: relative; display: inline-block; }
+  .stat-icon-lbl::after { content: ''; position: absolute; left: 0; bottom: -2px; height: 1px; width: 100%; background: #25D366; transform: scaleX(0); transform-origin: 0 50%; transition: transform .3s ease; }
+  .stat-card:hover .stat-icon-lbl::after { transform: scaleX(1); }
+  @keyframes statPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } 50% { box-shadow: 0 0 30px 8px rgba(37,211,102,.25); } }
+  .stat-card.stat-done { animation: statPulse 1.6s ease 2; }
+  .trust-track { display: flex; gap: 48px; align-items: center; white-space: nowrap; will-change: transform; }
+</style>
+</head>
+<body class="bg-bg text-fg">
+
+<!-- scroll progress bar -->
+<div id="scroll-progress" aria-hidden="true"></div>
+
+<!-- custom tennis-ball cursor 2.0 (comet trail + context labels) -->
+<div id="ball-trail" aria-hidden="true"></div>
+<div id="ball-cursor" aria-hidden="true">
+  <div id="cursor-ball">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#d8f000" stroke="#b9cf00" stroke-width="1"/><path d="M16 16 Q50 50 16 84" fill="none" stroke="#ffffff" stroke-width="4"/><path d="M84 16 Q50 50 84 84" fill="none" stroke="#ffffff" stroke-width="4"/></svg>
+    <span id="cursor-label"></span>
+  </div>
+</div>
+
+<!-- ============ HEADER ============ -->
+<header id="site-header" class="fixed top-0 left-0 w-full z-40">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+    <!-- Logo / wordmark -->
+    <a href="#top" id="header-logo" class="display text-xl md:text-2xl font-medium tracking-tight text-white leading-tight">
+      Mohammad Moslem <span id="logo-dubai" class="text-wa">Tennis Dubai</span>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav id="desktop-nav" class="hidden lg:flex items-center gap-9 text-[15px] text-white/80 relative">
+      <a href="#services" class="nav-link relative hover:text-wa transition" data-section="services">Services<span class="nav-dot-indicator"></span></a>
+      <a href="#method"   class="nav-link relative hover:text-wa transition" data-section="method">Method<span class="nav-dot-indicator"></span></a>
+      <a href="#results"  class="nav-link relative hover:text-wa transition" data-section="results">Results<span class="nav-dot-indicator"></span></a>
+      <a href="#faq"      class="nav-link relative hover:text-wa transition" data-section="faq">FAQ<span class="nav-dot-indicator"></span></a>
+      <a href="#book"     class="nav-link relative hover:text-wa transition" data-section="book">Book<span class="nav-dot-indicator"></span></a>
+    </nav>
+
+    <div class="flex items-center gap-2 lg:gap-3">
+      <!-- Desktop "Book a Session" CTA -->
+      <a id="header-book-cta" href="#book" class="hidden lg:inline-flex items-center border border-wa/40 text-wa text-sm px-4 py-1.5 rounded-full hover:bg-wa hover:text-black transition-colors duration-[250ms]">Book a Session</a>
+
+      <!-- Language switcher -->
+      <div class="flex items-center text-sm text-white/70">
+        <button class="text-white font-semibold">EN</button>
+        <span class="mx-1.5 text-white/30">/</span>
+        <button class="hover:text-wa transition">AR</button>
+      </div>
+
+      <!-- Theme toggle -->
+      <button id="theme-toggle" aria-label="Toggle dark / light mode" class="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-wa hover:text-wa transition">
+        <svg class="w-4 h-4 block dark:block hidden" data-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="w-4 h-4 hidden" data-moon viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+
+      <!-- Hamburger (mobile, < lg) -->
+      <button id="hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden flex flex-col justify-center items-center w-9 h-9 gap-[5px]">
+        <span id="ham-l1" class="block w-5 h-[1.5px] bg-white rounded-full"></span>
+        <span id="ham-l2" class="block w-5 h-[1.5px] bg-white rounded-full"></span>
+        <span id="ham-l3" class="block w-5 h-[1.5px] bg-white rounded-full"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MOBILE MENU ============ -->
+<div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu">
+  <nav class="flex flex-col gap-6 mb-10">
+    <a href="#services" class="mob-nav-link text-3xl font-semibold text-white/90 hover:text-wa transition opacity-0" data-section="services">Services</a>
+    <a href="#method"   class="mob-nav-link text-3xl font-semibold text-white/90 hover:text-wa transition opacity-0" data-section="method">Method</a>
+    <a href="#results"  class="mob-nav-link text-3xl font-semibold text-white/90 hover:text-wa transition opacity-0" data-section="results">Results</a>
+    <a href="#faq"      class="mob-nav-link text-3xl font-semibold text-white/90 hover:text-wa transition opacity-0" data-section="faq">FAQ</a>
+    <a href="#book"     class="mob-nav-link text-3xl font-semibold text-white/90 hover:text-wa transition opacity-0" data-section="book">Book</a>
+  </nav>
+  <a href="https://wa.me/971500000000" target="_blank" rel="noopener"
+     class="mob-nav-link flex items-center justify-center gap-2.5 bg-wa text-black font-semibold text-[15px] py-4 rounded-full opacity-0">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.207zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.612-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413z"/></svg>
+    Start on WhatsApp
+  </a>
+</div>
+
+<!-- ============ HERO ============ -->
+<section id="top" class="relative w-full min-h-screen overflow-hidden flex flex-col">
+  <!-- video background (slowest parallax layer) -->
+  <video id="hero-video" class="absolute inset-0 w-full h-full object-cover scale-110 will-change-transform" autoplay loop muted playsinline poster="hero-poster.jpg">
+    <source src="hero.webm" type="video/webm">
+    <source src="hero.mp4" type="video/mp4">
+  </video>
+  <div class="absolute inset-0 bg-black/45"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+
+  <!-- animated tennis-serve trajectory + ball (desktop) -->
+  <svg id="hero-traj" class="absolute inset-0 w-full h-full z-[5] pointer-events-none" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="trajGrad" x1="70" y1="120" x2="1210" y2="650" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#d8f000" stop-opacity="0"/>
+        <stop offset="0.30" stop-color="#d8f000" stop-opacity="0.55"/>
+        <stop offset="0.72" stop-color="#25D366" stop-opacity="0.60"/>
+        <stop offset="1" stop-color="#25D366" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="ballGrad" cx="0.4" cy="0.35" r="0.7">
+        <stop offset="0" stop-color="#fdffe0"/>
+        <stop offset="0.5" stop-color="#e6ff14"/>
+        <stop offset="1" stop-color="#a9c400"/>
+      </radialGradient>
+      <filter id="trajGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="ballGlow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <!-- soft glow underlay -->
+    <path id="hero-path-glow" d="M70 120 Q740 -30 1210 650" stroke="url(#trajGrad)" stroke-width="7" stroke-linecap="round" filter="url(#trajGlow)"/>
+    <!-- crisp gradient line -->
+    <path id="hero-path" d="M70 120 Q740 -30 1210 650" stroke="url(#trajGrad)" stroke-width="2" stroke-linecap="round"/>
+    <!-- ball: pulsing halo + comet trail + glossy core -->
+    <circle id="hero-ball-glow" r="16" fill="#d8f000" opacity="0.55" filter="url(#ballGlow)" class="hidden md:block"/>
+    <circle id="hero-ball-trail" r="7" fill="rgba(216,240,0,0.45)" filter="url(#ballGlow)" class="hidden md:block"/>
+    <circle id="hero-ball" r="7" fill="url(#ballGrad)" class="hidden md:block"/>
+  </svg>
+
+  <!-- cinematic film grain (hero only, absolute — not fixed) -->
+  <div class="absolute inset-0 z-[7] pointer-events-none" style="mix-blend-mode:overlay;opacity:0.04;" aria-hidden="true">
+    <svg class="w-full h-full"><filter id="heroGrain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#heroGrain)"/></svg>
+  </div>
+
+  <!-- content -->
+  <div class="relative z-10 flex-1 flex flex-col max-w-[1280px] mx-auto w-full px-6 lg:px-10 pt-28 pb-14 text-white">
+    <div class="mt-auto grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-16 items-end">
+      <div id="hero-headgroup">
+        <!-- eyebrow now anchors the headline (accent line + label) -->
+        <p id="hero-eyebrow" data-hero-fade class="flex items-center gap-3 mb-5 text-[11px] md:text-xs tracking-[0.3em] uppercase text-white/60">
+          <span class="inline-block h-px w-8 bg-wa shrink-0"></span>
+          <span id="hero-eyebrow-text">Mohammad Moslem &middot; Dubai &middot; Est. 2010</span>
+        </p>
+        <h1 id="hero-h1" data-hero-fade class="headline text-[14vw] sm:text-6xl xl:text-7xl leading-[0.95] whitespace-nowrap" style="perspective:1000px;font-variation-settings:'wght' 800;">
+          Play the<br>
+          <span class="serif-it" id="hero-tennis">tennis</span> you<br>
+          keep <span id="hero-imagining" class="relative inline-block">imagining.<svg class="absolute left-0 w-full -bottom-2 overflow-visible" height="10" viewBox="0 0 200 10" preserveAspectRatio="none" fill="none" aria-hidden="true"><path id="hero-underline" d="M3 6 Q100 1 197 6" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/></svg></span>
+        </h1>
+      </div>
+      <div id="hero-cta" data-hero-fade class="lg:pb-3">
+        <p class="text-white/70 text-base md:text-lg leading-relaxed max-w-md">
+          Private 1:1 coaching in Dubai by Mohammad Moslem — Master's in Sports Physiology. Technique, footwork, fitness, strategy.
+        </p>
+        <div class="mt-7 space-y-3 max-w-md">
+          <a id="hero-wa" data-magnetic href="https://wa.me/971500000000" target="_blank" class="flex items-center justify-center gap-2.5 bg-wa text-black font-semibold text-[15px] py-4 rounded-full hover:bg-[#1ebd5b] transition-colors will-change-transform">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.207zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.612-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413z"/></svg>
+            Start on WhatsApp
+          </a>
+          <a id="hero-watch" data-magnetic href="#testimonial-video" class="flex items-center justify-center gap-2.5 border border-white/25 text-white font-medium text-[15px] py-4 rounded-full hover:bg-white/10 transition-colors will-change-transform">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
+            Watch intro video
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE (refined, scroll-velocity reactive) ============ -->
+<div id="marquee" class="relative bg-bg border-y border-line/10 py-3.5 overflow-hidden select-none">
+  <div class="marquee-track flex w-max items-center whitespace-nowrap will-change-transform">
+    <!-- group (duplicated for a seamless -50% loop) -->
+    <span class="marquee-group flex items-center gap-7 pr-7 text-sm md:text-[15px] font-medium uppercase tracking-[0.22em] text-fg/65">
+      <span>Private 1:1 Coaching</span><span class="h-1.5 w-1.5 rounded-full bg-wa shrink-0"></span>
+      <span>Junior Development</span><span class="h-1.5 w-1.5 rounded-full bg-wa shrink-0"></span>
+      <span>Adult Training</span><span class="h-1.5 w-1.5 rounded-full bg-wa shrink-0"></span>
+      <span>Performance Coaching</span><span class="h-1.5 w-1.5 rounded-full bg-wa shrink-0"></span>
+      <span>Dubai</span><span class="h-1.5 w-1.5 rounded-full bg-wa shrink-0"></span>
+    </span>
+    <span class="marquee-group flex items-center gap-7 pr-7 text-sm md:text-[15px] font-medium uppercase tracking-[0.22em] text-fg/65" aria-hidden="true">
+      <span>Private 1:1 Coaching</span><span class="h-1.5 w-1.5 rounded-full bg-wa shrink-0"></span>
+      <span>Junior Development</span><span class="h-1.5 w-1.5 rounded-full bg-wa shrink-0"></span>
+      <span>Adult Training</span><span class="h-1.5 w-1.5 rounded-full bg-wa shrink-0"></span>
+      <span>Performance Coaching</span><span class="h-1.5 w-1.5 rounded-full bg-wa shrink-0"></span>
+      <span>Dubai</span><span class="h-1.5 w-1.5 rounded-full bg-wa shrink-0"></span>
+    </span>
+  </div>
+  <!-- soft edge fades -->
+  <div class="pointer-events-none absolute inset-y-0 left-0 w-20 md:w-28 bg-gradient-to-r from-bg to-transparent"></div>
+  <div class="pointer-events-none absolute inset-y-0 right-0 w-20 md:w-28 bg-gradient-to-l from-bg to-transparent"></div>
+</div>
+
+<!-- ============ INTRO STATEMENT ============ -->
+<section id="intro" class="bg-bg pt-20 md:pt-28 pb-20 md:pb-28">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10">
+    <h2 id="intro-h2" data-reveal class="display text-3xl md:text-5xl font-medium leading-[1.15] max-w-4xl">
+      At Mohammad Moslem Tennis Dubai, We Build Strong Fundamentals, Smart Strategies, And Confident Players At Every Level.
+    </h2>
+    <div class="mt-16 grid md:grid-cols-2 gap-10 items-end">
+      <p id="intro-p" data-reveal class="text-fg/65 text-lg leading-relaxed max-w-md">
+        We focus on building strong fundamentals, smart strategies, and confident athletes. Our training programs are designed for juniors, adults, and competitive players who want real progress.
+      </p>
+      <div id="intro-images" data-reveal class="grid grid-cols-2 gap-5">
+        <div class="aspect-[4/3] rounded-2xl bg-surface flex items-center justify-center">
+          <div class="w-20 h-20 rounded-full bg-wa"></div>
+        </div>
+        <img src="images/action-3.jpg" alt="Player in action" class="aspect-[4/3] w-full h-full object-cover rounded-2xl">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHOD (pinned storytelling) ============ -->
+<section id="method" class="relative bg-surface2">
+  <!-- faint background tennis ball (parallax) -->
+  <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+    <svg id="method-bgball" class="absolute -right-24 bottom-10 w-[600px] h-[600px] text-wa opacity-[0.04]" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="48" fill="currentColor"/>
+      <path d="M14 18 Q50 50 14 82" stroke="#000" stroke-width="3" fill="none"/>
+      <path d="M86 18 Q50 50 86 82" stroke="#000" stroke-width="3" fill="none"/>
+    </svg>
+  </div>
+
+  <!-- header -->
+  <div class="relative max-w-[1280px] mx-auto px-6 lg:px-10 py-20 md:py-28 text-center">
+    <p data-reveal class="text-wa text-xs font-bold uppercase tracking-widest mb-3">The Method</p>
+    <h2 data-reveal class="display text-4xl md:text-5xl font-medium leading-tight">How We Build Champions</h2>
+    <p data-reveal class="text-fg/60 mt-5 max-w-2xl mx-auto">A proven four-phase approach refined over a decade of coaching players from beginner to ITF-level competitors.</p>
+  </div>
+
+  <!-- mobile progress dots (sticky) -->
+  <div id="method-mdots" class="lg:hidden sticky top-3 z-20 mx-auto mb-6 flex w-fit gap-2 rounded-full bg-bg/70 backdrop-blur px-3 py-2 border border-line/10" aria-hidden="true">
+    <span class="method-dot is-on h-2 w-2 rounded-full bg-fg/30 opacity-100" data-dot="0"></span>
+    <span class="method-dot h-2 w-2 rounded-full bg-fg/30 opacity-60" data-dot="1"></span>
+    <span class="method-dot h-2 w-2 rounded-full bg-fg/30 opacity-60" data-dot="2"></span>
+    <span class="method-dot h-2 w-2 rounded-full bg-fg/30 opacity-60" data-dot="3"></span>
+  </div>
+
+  <div class="relative max-w-[1280px] mx-auto px-6 lg:px-10 pb-16 lg:pb-28">
+    <div class="lg:grid lg:grid-cols-2 lg:gap-16 lg:items-start">
+
+      <!-- LEFT: sticky cross-fading image -->
+      <div id="method-visual" class="hidden lg:block lg:sticky lg:top-12 lg:self-start">
+        <div class="relative aspect-[4/5] rounded-3xl overflow-hidden">
+          <img data-mimg="0" src="images/action-3.jpg" class="absolute inset-0 w-full h-full object-cover" alt="Assessment session">
+          <img data-mimg="1" loading="lazy" src="images/action-1.jpg" class="absolute inset-0 w-full h-full object-cover opacity-0" alt="Fundamentals training">
+          <img data-mimg="2" loading="lazy" src="images/action-2.jpg" class="absolute inset-0 w-full h-full object-cover opacity-0" alt="Strategy work">
+          <img data-mimg="3" loading="lazy" src="images/action-5.jpg" class="absolute inset-0 w-full h-full object-cover opacity-0" alt="Competitive match play">
+          <div class="pointer-events-none absolute inset-0 rounded-3xl" style="box-shadow: inset 0 0 120px 24px rgba(0,0,0,.55);"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: phase blocks -->
+      <div class="relative">
+        <!-- desktop progress rail -->
+        <div id="method-rail" class="hidden lg:block absolute left-0 top-[6%] bottom-[6%] w-px bg-fg/15" aria-hidden="true">
+          <span class="method-dot is-on absolute -left-[4px] w-[9px] h-[9px] rounded-full bg-fg/30" data-dot="0" style="top:0%"></span>
+          <span class="method-dot absolute -left-[4px] w-[9px] h-[9px] rounded-full bg-fg/30 opacity-60" data-dot="1" style="top:33.33%"></span>
+          <span class="method-dot absolute -left-[4px] w-[9px] h-[9px] rounded-full bg-fg/30 opacity-60" data-dot="2" style="top:66.66%"></span>
+          <span class="method-dot absolute -left-[4px] w-[9px] h-[9px] rounded-full bg-fg/30 opacity-60" data-dot="3" style="top:100%"></span>
+          <div id="method-ball" class="absolute -left-[5px] w-[11px] h-[11px] rounded-full bg-wa shadow-[0_0_10px_rgba(37,211,102,.7)]" style="top:0%"></div>
+        </div>
+
+        <div id="method-phases" class="lg:pl-12 space-y-12 lg:space-y-0">
+
+          <article class="method-phase relative lg:min-h-[80vh] lg:flex lg:flex-col lg:justify-center" data-phase="0" data-img="0" aria-label="Phase 01 — Assessment: Know Your Game">
+            <img loading="lazy" src="images/action-3.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Assessment session">
+            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15">01</span>
+            <h3 class="display text-3xl font-semibold leading-tight mt-2">Know Your Game</h3>
+            <p class="text-fg/65 mt-3 max-w-md">Every player starts with a personalized assessment. We analyze your technique, fitness, mental game, and goals.</p>
+            <ul class="mt-5 space-y-2 max-w-md">
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Stroke analysis with video review</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Movement and footwork evaluation</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Fitness baseline measurements</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Goals and expectations alignment</li>
+            </ul>
+          </article>
+
+          <article class="method-phase relative lg:min-h-[80vh] lg:flex lg:flex-col lg:justify-center" data-phase="1" data-img="1" aria-label="Phase 02 — Foundation: Master The Fundamentals">
+            <img loading="lazy" src="images/action-1.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Fundamentals training">
+            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15">02</span>
+            <h3 class="display text-3xl font-semibold leading-tight mt-2">Master The Fundamentals</h3>
+            <p class="text-fg/65 mt-3 max-w-md">Strong fundamentals win matches. We rebuild grips, stances, and swing mechanics from the ground up.</p>
+            <ul class="mt-5 space-y-2 max-w-md">
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Grip refinement for every shot</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Footwork drills and split-step timing</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Stroke mechanics with biomechanics-informed corrections</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Consistency drills to lock in muscle memory</li>
+            </ul>
+          </article>
+
+          <article class="method-phase relative lg:min-h-[80vh] lg:flex lg:flex-col lg:justify-center" data-phase="2" data-img="2" aria-label="Phase 03 — Strategy: Think Like A Player">
+            <img loading="lazy" src="images/action-2.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Strategy work">
+            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15">03</span>
+            <h3 class="display text-3xl font-semibold leading-tight mt-2">Think Like A Player</h3>
+            <p class="text-fg/65 mt-3 max-w-md">Great tennis is 80% mental. Learn how to read opponents, control rallies, and exploit weaknesses.</p>
+            <ul class="mt-5 space-y-2 max-w-md">
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Court positioning and pattern play</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Reading opponent tendencies</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Match tactics and shot selection</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Pressure management and mental routines</li>
+            </ul>
+          </article>
+
+          <article class="method-phase relative lg:min-h-[80vh] lg:flex lg:flex-col lg:justify-center" data-phase="3" data-img="3" aria-label="Phase 04 — Performance: Compete With Confidence">
+            <img loading="lazy" src="images/action-5.jpg" class="method-mobimg lg:hidden w-full aspect-[4/3] object-cover rounded-2xl mb-6" alt="Competitive match play">
+            <span class="method-num display text-6xl font-extrabold leading-none" style="opacity:.15">04</span>
+            <h3 class="display text-3xl font-semibold leading-tight mt-2">Compete With Confidence</h3>
+            <p class="text-fg/65 mt-3 max-w-md">Apply everything in real match conditions. We simulate tournaments and prepare you for competitive play.</p>
+            <ul class="mt-5 space-y-2 max-w-md">
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Match-play sessions with structured feedback</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Tournament preparation and travel coaching</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Recovery, nutrition, and physiology guidance</li>
+              <li class="flex gap-2.5 text-sm text-fg/75"><svg class="w-4 h-4 text-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Long-term progression planning</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- mid-section CTA -->
+        <div class="relative mt-12 lg:mt-20 rounded-3xl py-16 px-6 text-center" style="background:linear-gradient(180deg, rgba(37,211,102,0.06), transparent);">
+          <h3 class="display text-3xl md:text-4xl font-medium leading-tight">Ready to start your journey?</h3>
+          <p class="text-fg/60 mt-3 max-w-md mx-auto">Book a first session to begin Phase 01 — your personalized assessment.</p>
+          <a href="https://wa.me/971500000000" target="_blank" rel="noopener" data-cursor="Chat" class="mt-7 inline-flex items-center gap-2.5 bg-wa text-black font-semibold text-[15px] px-7 py-4 rounded-full hover:bg-[#1ebd5b] transition-colors">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.207zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.612-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413z"/></svg>
+            Start on WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COACHING FOR EVERY LEVEL ============ -->
+<section id="services" class="bg-surface2 rounded-t-[40px] py-20 md:py-28">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10">
+    <h2 data-reveal class="display text-3xl md:text-5xl font-medium text-center leading-tight mb-14">Coaching For<br>Every Level</h2>
+    <div id="coaching-track" class="grid md:grid-cols-2 gap-5">
+      <div data-reveal class="rounded-2xl bg-surface border border-line/10 p-8 md:p-12 flex flex-col justify-center min-h-[300px] text-center">
+        <h3 class="display text-2xl md:text-3xl font-medium leading-tight">Junior<br>Development</h3>
+        <p class="text-fg/55 text-sm mt-4 max-w-xs mx-auto">Build strong foundations, coordination, and confidence from an early age.</p>
+        <a href="https://wa.me/971500000000" target="_blank" class="mt-8 inline-flex items-center gap-2 text-wa text-sm font-medium underline underline-offset-4 mx-auto">Start on WhatsApp <span>→</span></a>
+      </div>
+      <img data-reveal src="images/action-1.jpg" alt="Junior player" class="rounded-2xl w-full h-full object-cover min-h-[300px]">
+
+      <img data-reveal src="images/action-2.jpg" alt="Adult player" class="rounded-2xl w-full h-full object-cover min-h-[300px]">
+      <div data-reveal class="rounded-2xl bg-surface border border-line/10 p-8 md:p-12 flex flex-col justify-center min-h-[300px] text-center">
+        <h3 class="display text-2xl md:text-3xl font-medium leading-tight">Adult<br>Training</h3>
+        <p class="text-fg/55 text-sm mt-4 max-w-xs mx-auto">Improve technique, fitness, and match play in a supportive environment.</p>
+        <a href="https://wa.me/971500000000" target="_blank" class="mt-8 inline-flex items-center gap-2 text-wa text-sm font-medium underline underline-offset-4 mx-auto">Start on WhatsApp <span>→</span></a>
+      </div>
+
+      <div data-reveal class="rounded-2xl bg-surface border border-line/10 p-8 md:p-12 flex flex-col justify-center min-h-[300px] text-center">
+        <h3 class="display text-2xl md:text-3xl font-medium leading-tight">Performance<br>Coaching</h3>
+        <p class="text-fg/55 text-sm mt-4 max-w-xs mx-auto">Advanced training for competitive players aiming to level up.</p>
+        <a href="https://wa.me/971500000000" target="_blank" class="mt-8 inline-flex items-center gap-2 text-wa text-sm font-medium underline underline-offset-4 mx-auto">Start on WhatsApp <span>→</span></a>
+      </div>
+      <img data-reveal src="images/action-5.jpg" alt="Performance player" class="rounded-2xl w-full h-full object-cover min-h-[300px]">
+    </div>
+  </div>
+</section>
+
+<!-- ============ MOMENTS FROM THE COURT ============ -->
+<section class="bg-surface2 py-20 md:py-28">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10">
+    <div data-reveal class="text-center mb-14">
+      <h2 class="display text-3xl md:text-5xl font-medium leading-tight">Moments From The Court</h2>
+      <p class="text-fg/55 text-sm mt-4 max-w-md mx-auto">A glimpse into our daily training, matches, and the energy that drives Mohammad Moslem Tennis Dubai forward.</p>
+    </div>
+    <div id="gallery" data-reveal class="grid grid-cols-2 md:grid-cols-5 gap-4 items-center">
+      <img src="images/action-1.jpg" class="rounded-2xl w-full h-[260px] md:h-[300px] object-cover" alt="Court moment">
+      <img src="images/action-2.jpg" class="rounded-2xl w-full h-[300px] md:h-[360px] object-cover" alt="Court moment">
+      <img src="images/action-3.jpg" class="rounded-2xl w-full h-[260px] md:h-[300px] object-cover" alt="Court moment">
+      <img src="images/action-4.jpg" class="rounded-2xl w-full h-[300px] md:h-[360px] object-cover" alt="Court moment">
+      <img src="images/action-5.jpg" class="rounded-2xl w-full h-[260px] md:h-[300px] object-cover" alt="Court moment">
+    </div>
+    <div class="flex justify-center mt-12">
+      <a href="https://wa.me/971500000000" target="_blank" class="bg-wa text-black font-semibold text-sm px-7 py-3 rounded-full hover:bg-[#1ebd5b] transition">View Gallery</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CUSTOMER SATISFACTION VIDEO ============ -->
+<section id="testimonial-video" class="bg-bg py-20 md:py-28">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10">
+    <div data-reveal class="text-center mb-12">
+      <p class="text-wa text-xs font-bold uppercase tracking-[0.25em] mb-3">In Their Words</p>
+      <h2 class="display text-3xl md:text-5xl font-medium leading-tight">Hear From Our Players</h2>
+      <p class="text-fg/55 text-sm mt-4 max-w-md mx-auto">Real stories from players and parents who train with Coach Mohammad Moslem.</p>
+    </div>
+    <div data-reveal class="relative rounded-3xl overflow-hidden border border-line/10 max-w-4xl mx-auto group">
+      <video id="story-video" class="w-full h-full object-cover aspect-video" playsinline poster="testimonial-poster.jpg" preload="none">
+        <source src="testimonial.mp4" type="video/mp4">
+      </video>
+      <button id="story-play" aria-label="Play testimonial video" class="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/20 transition">
+        <span class="w-20 h-20 rounded-full bg-wa text-black flex items-center justify-center shadow-lg">
+          <svg class="w-8 h-8 ml-1" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRUSTED BY ============ -->
+<section id="results" class="relative bg-surface2 py-20 md:py-28 overflow-hidden">
+  <!-- faint tennis court background (~3% opacity) -->
+  <div class="absolute inset-0 pointer-events-none select-none" aria-hidden="true" style="opacity:.03;">
+    <svg class="w-full h-full" viewBox="0 0 1280 760" preserveAspectRatio="xMidYMid slice" fill="none">
+      <rect x="110" y="70" width="1060" height="620" stroke="rgb(var(--fg))" stroke-width="3"/>
+      <line x1="110" y1="380" x2="1170" y2="380" stroke="rgb(var(--fg))" stroke-width="5"/>
+      <line x1="640" y1="70" x2="640" y2="690" stroke="rgb(var(--fg))" stroke-width="2"/>
+      <line x1="215" y1="70" x2="215" y2="690" stroke="rgb(var(--fg))" stroke-width="2"/>
+      <line x1="1065" y1="70" x2="1065" y2="690" stroke="rgb(var(--fg))" stroke-width="2"/>
+      <line x1="215" y1="180" x2="1065" y2="180" stroke="rgb(var(--fg))" stroke-width="2"/>
+      <line x1="215" y1="580" x2="1065" y2="580" stroke="rgb(var(--fg))" stroke-width="2"/>
+      <line x1="640" y1="180" x2="640" y2="580" stroke="rgb(var(--fg))" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10 relative z-10">
+    <h2 data-reveal class="display text-3xl md:text-5xl font-medium text-center leading-tight mb-14">Trusted By<br>Players &amp; Parents</h2>
+
+    <!-- Testimonial cards — Phase 5: tilt, shine, stars, quote marks -->
+    <div id="testimonials" class="grid md:grid-cols-3 gap-5" style="perspective:1400px;">
+
+      <!-- Card 1: Daniel Roberts -->
+      <div class="tilt-card relative rounded-2xl bg-surface border border-line/10 p-8 flex flex-col">
+        <div class="shine-overlay"></div>
+        <div class="star-row flex items-center gap-1 mb-5">
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        </div>
+        <p class="text-fg/75 text-sm leading-relaxed flex-1">"Structured training that actually works. Every session is well-planned and intense. Coach Mohammad Moslem helped me <mark class="quote-mark">find consistency in my matches</mark> with real confidence."</p>
+        <div class="flex items-center gap-3 mt-8 pt-6 border-t border-line/10">
+          <img src="https://placehold.co/80x80/25D366/000000?text=DR&font=montserrat" class="w-10 h-10 rounded-full object-cover" alt="">
+          <div><p class="text-sm font-semibold">Daniel Roberts</p><p class="text-xs text-fg/45">Performance Program Athlete</p></div>
+        </div>
+      </div>
+
+      <!-- Card 2: Sara Khalil -->
+      <div class="tilt-card relative rounded-2xl bg-surface border border-line/10 p-8 flex flex-col">
+        <div class="shine-overlay"></div>
+        <div class="star-row flex items-center gap-1 mb-5">
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        </div>
+        <p class="text-fg/75 text-sm leading-relaxed flex-1">"Highly recommended for serious players. Modern approach, a motivating atmosphere, and coaching that <mark class="quote-mark">stands out from other academies</mark> in Dubai."</p>
+        <div class="flex items-center gap-3 mt-8 pt-6 border-t border-line/10">
+          <img src="https://placehold.co/80x80/25D366/000000?text=SK&font=montserrat" class="w-10 h-10 rounded-full object-cover" alt="">
+          <div><p class="text-sm font-semibold">Sara Khalil</p><p class="text-xs text-fg/45">Adult Training Member</p></div>
+        </div>
+      </div>
+
+      <!-- Card 3: Maria Lopez -->
+      <div class="tilt-card relative rounded-2xl bg-surface border border-line/10 p-8 flex flex-col">
+        <div class="shine-overlay"></div>
+        <div class="star-row flex items-center gap-1 mb-5">
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <svg class="star-star w-[18px] h-[18px] text-wa" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        </div>
+        <p class="text-fg/75 text-sm leading-relaxed flex-1">"Best academy for junior players. My son loves training at Mohammad Moslem Tennis Dubai. The environment is safe, positive, and the coaching <mark class="quote-mark">truly cares about development</mark>."</p>
+        <div class="flex items-center gap-3 mt-8 pt-6 border-t border-line/10">
+          <img src="https://placehold.co/80x80/25D366/000000?text=ML&font=montserrat" class="w-10 h-10 rounded-full object-cover" alt="">
+          <div><p class="text-sm font-semibold">Maria Lopez</p><p class="text-xs text-fg/45">Junior Development Parent</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat cards with icons -->
+    <div id="stats" class="grid grid-cols-1 sm:grid-cols-3 gap-5 mt-5">
+      <div data-reveal class="stat-card rounded-2xl bg-surface border border-line/10 py-10 text-center">
+        <div class="flex justify-center mb-4">
+          <svg class="w-8 h-8 text-wa/60" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="display text-4xl md:text-5xl font-medium text-wa"><span class="stat-num" data-count="4.9" data-dec="1">4.9</span>/5</p>
+        <p class="stat-icon-lbl text-fg/50 text-sm mt-2">Average Rating</p>
+      </div>
+      <div data-reveal class="stat-card rounded-2xl bg-surface border border-line/10 py-10 text-center">
+        <div class="flex justify-center mb-4">
+          <svg class="w-8 h-8 text-wa/60" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        </div>
+        <p class="display text-4xl md:text-5xl font-medium text-wa"><span class="stat-num" data-count="500" data-dec="0">500</span>+</p>
+        <p class="stat-icon-lbl text-fg/50 text-sm mt-2">Players Trained</p>
+      </div>
+      <div data-reveal class="stat-card rounded-2xl bg-surface border border-line/10 py-10 text-center">
+        <div class="flex justify-center mb-4">
+          <svg class="w-8 h-8 text-wa/60" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V18H7v2h10v-2h-4v-2.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+        </div>
+        <p class="display text-4xl md:text-5xl font-medium text-wa"><span class="stat-num" data-count="10" data-dec="0">10</span>+</p>
+        <p class="stat-icon-lbl text-fg/50 text-sm mt-2">Years Experience</p>
+      </div>
+    </div>
+
+    <!-- As Featured In trust strip -->
+    <div class="mt-16">
+      <p class="text-center text-xs font-bold tracking-[0.28em] uppercase text-fg/25 mb-7">As Featured In</p>
+      <div class="overflow-hidden relative">
+        <div class="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-surface2 to-transparent z-10 pointer-events-none"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-surface2 to-transparent z-10 pointer-events-none"></div>
+        <div id="trust-track" class="trust-track py-2">
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">Sport360</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">Gulf News Sport</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">Dubai Tennis</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">Tennis Dubai Official</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">UAE Tennis Association</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">WTA Fan Nation</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">Sport360</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">Gulf News Sport</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">Dubai Tennis</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">Tennis Dubai Official</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">UAE Tennis Association</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+          <span class="text-fg/25 font-black tracking-[.18em] text-[13px] uppercase flex-shrink-0">WTA Fan Nation</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-wa/30 flex-shrink-0 self-center"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ TENNIS TIPS ============ -->
+<section class="bg-bg py-20 md:py-28">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10 grid md:grid-cols-2 gap-12">
+    <div data-reveal>
+      <h2 class="display text-3xl md:text-5xl font-medium leading-tight">Tennis Tips &amp;<br>Training Insights</h2>
+      <p class="text-fg/60 text-base mt-5 max-w-sm">Expert advice, drills, and strategies from Coach Mohammad Moslem to help you improve your game on and off the court.</p>
+      <a href="https://wa.me/971500000000" target="_blank" class="mt-8 inline-block bg-wa text-black font-semibold text-sm px-7 py-3 rounded-full hover:bg-[#1ebd5b] transition">View Blog</a>
+    </div>
+    <div class="space-y-5">
+      <article data-reveal class="flex gap-5 items-center">
+        <img src="images/action-4.jpg" class="w-40 h-28 rounded-xl object-cover flex-shrink-0" alt="">
+        <div>
+          <div class="flex items-center gap-3 text-xs text-fg/45 mb-2"><span class="text-wa font-medium">Training</span><span>•</span><span>4 min read</span></div>
+          <h3 class="display text-xl font-medium leading-snug">5 Essential Drills To Improve Your Serve</h3>
+        </div>
+      </article>
+      <article data-reveal class="flex gap-5 items-center">
+        <img src="images/coach.jpg" class="w-40 h-28 rounded-xl object-cover flex-shrink-0" alt="">
+        <div>
+          <div class="flex items-center gap-3 text-xs text-fg/45 mb-2"><span class="text-wa font-medium">Technique</span><span>•</span><span>5 min read</span></div>
+          <h3 class="display text-xl font-medium leading-snug">How Proper Footwork Transforms Your Game</h3>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="bg-surface2 py-20 md:py-28">
+  <div class="max-w-[860px] mx-auto px-6 lg:px-10">
+    <div data-reveal class="text-center mb-12">
+      <p class="text-wa text-xs font-bold uppercase tracking-[0.25em] mb-3">FAQ</p>
+      <h2 class="display text-3xl md:text-5xl font-medium leading-tight">Questions, Answered</h2>
+    </div>
+    <div data-reveal class="space-y-3">
+      <details class="group bg-surface border border-line/10 rounded-2xl px-6 py-5">
+        <summary class="flex items-center justify-between gap-4"><span class="font-semibold text-lg">Where do the sessions take place?</span><span class="faq-plus text-wa text-2xl leading-none transition-transform">+</span></summary>
+        <p class="text-fg/60 text-sm leading-relaxed mt-4">Private sessions are held at premium courts across Dubai. After you message us on WhatsApp, we'll arrange the most convenient location and time for you.</p>
+      </details>
+      <details class="group bg-surface border border-line/10 rounded-2xl px-6 py-5">
+        <summary class="flex items-center justify-between gap-4"><span class="font-semibold text-lg">Do you coach complete beginners?</span><span class="faq-plus text-wa text-2xl leading-none transition-transform">+</span></summary>
+        <p class="text-fg/60 text-sm leading-relaxed mt-4">Absolutely. We coach every level — from first-time juniors and adults to competitive players. Each program is tailored to your starting point and goals.</p>
+      </details>
+      <details class="group bg-surface border border-line/10 rounded-2xl px-6 py-5">
+        <summary class="flex items-center justify-between gap-4"><span class="font-semibold text-lg">How long is each session?</span><span class="faq-plus text-wa text-2xl leading-none transition-transform">+</span></summary>
+        <p class="text-fg/60 text-sm leading-relaxed mt-4">Standard private sessions run 60 minutes, with 90-minute options for performance training. We'll recommend the right format based on your level and objectives.</p>
+      </details>
+      <details class="group bg-surface border border-line/10 rounded-2xl px-6 py-5">
+        <summary class="flex items-center justify-between gap-4"><span class="font-semibold text-lg">Do you offer group or family sessions?</span><span class="faq-plus text-wa text-2xl leading-none transition-transform">+</span></summary>
+        <p class="text-fg/60 text-sm leading-relaxed mt-4">Yes — small-group and family sessions are available. Message us on WhatsApp with your group size and we'll build a plan that works for everyone.</p>
+      </details>
+      <details class="group bg-surface border border-line/10 rounded-2xl px-6 py-5">
+        <summary class="flex items-center justify-between gap-4"><span class="font-semibold text-lg">How do I book my first session?</span><span class="faq-plus text-wa text-2xl leading-none transition-transform">+</span></summary>
+        <p class="text-fg/60 text-sm leading-relaxed mt-4">Use the booking form below or tap any WhatsApp button. Tell us your level and preferred time, and Coach Mohammad Moslem will confirm your first session directly.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEWSLETTER ============ -->
+<section class="bg-bg py-16 md:py-24">
+  <div class="max-w-[1000px] mx-auto px-6 lg:px-10">
+    <div data-reveal class="rounded-3xl bg-wa text-black px-8 md:px-14 py-12 md:py-16 flex flex-col md:flex-row md:items-center justify-between gap-8">
+      <div class="max-w-md">
+        <h2 class="display text-3xl md:text-4xl font-bold leading-tight">Tennis tips in your inbox.</h2>
+        <p class="text-black/70 mt-3 text-sm md:text-base">Drills, strategy, and training insights from Coach Mohammad Moslem — once a week, no spam.</p>
+      </div>
+      <form id="newsletter-form" class="w-full md:w-auto flex flex-col sm:flex-row gap-3">
+        <input type="email" required placeholder="Your email" class="flex-1 sm:w-64 bg-white text-black placeholder-black/40 rounded-full px-5 py-3.5 outline-none focus:ring-2 focus:ring-black/30">
+        <button type="submit" class="bg-black text-white font-semibold px-7 py-3.5 rounded-full hover:bg-[#111] transition whitespace-nowrap">Subscribe</button>
+      </form>
+      <p id="newsletter-done" class="hidden text-black font-semibold">Thanks for subscribing! 🎾</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOOKING FORM ============ -->
+<section id="book" class="bg-surface2 py-20 md:py-28">
+  <div class="max-w-[1000px] mx-auto px-6 lg:px-10 grid md:grid-cols-2 gap-12 items-center">
+    <div data-reveal>
+      <p class="text-wa text-xs font-bold uppercase tracking-[0.25em] mb-3">Book a Session</p>
+      <h2 class="display text-3xl md:text-5xl font-medium leading-tight">Reserve Your<br>Court Time</h2>
+      <p class="text-fg/60 mt-5 max-w-sm">Fill in a few details and send — your request opens directly in WhatsApp so Coach Mohammad Moslem can confirm your session in minutes.</p>
+      <div class="mt-8 flex items-center gap-3 text-fg/70 text-sm">
+        <span class="w-9 h-9 rounded-full bg-wa/15 text-wa flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.207z"/></svg>
+        </span>
+        Instant reply on WhatsApp
+      </div>
+    </div>
+    <form id="booking-form" data-reveal class="bg-surface border border-line/10 rounded-3xl p-6 md:p-8 space-y-4">
+      <div>
+        <label class="block text-sm text-fg/60 mb-1.5">Full name</label>
+        <input name="name" required type="text" placeholder="Your name" class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition">
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm text-fg/60 mb-1.5">Level</label>
+          <select name="level" class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition">
+            <option>Junior</option><option>Adult Beginner</option><option>Adult Intermediate</option><option>Performance / Competitive</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm text-fg/60 mb-1.5">Preferred day/time</label>
+          <input name="time" type="text" placeholder="e.g. Sat mornings" class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition">
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm text-fg/60 mb-1.5">Message <span class="text-fg/30">(optional)</span></label>
+        <textarea name="note" rows="3" placeholder="Tell us about your goals…" class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition resize-none"></textarea>
+      </div>
+      <button type="submit" class="w-full flex items-center justify-center gap-2.5 bg-wa text-black font-semibold py-4 rounded-full hover:bg-[#1ebd5b] transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.207zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.612-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413z"/></svg>
+        Send on WhatsApp
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer id="contact" class="bg-bg border-t border-line/10 pt-16 md:pt-20 pb-8">
+  <div class="max-w-[1280px] mx-auto px-6 lg:px-10">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-10">
+      <div>
+        <h2 class="display text-4xl md:text-5xl font-bold leading-[1.05]">Train Smart.<br>Play Strong.</h2>
+        <a href="https://wa.me/971500000000" target="_blank" class="mt-7 inline-flex items-center gap-2 bg-wa text-black font-semibold text-sm px-6 py-3 rounded-full hover:bg-[#1ebd5b] transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.207zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.612-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413z"/></svg>
+          Start on WhatsApp
+        </a>
+      </div>
+      <div class="flex flex-col md:items-end gap-6">
+        <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg/70 md:justify-end">
+          <a href="#services" class="hover:text-wa transition">Services</a>
+          <a href="#method" class="hover:text-wa transition">Method</a>
+          <a href="#results" class="hover:text-wa transition">Results</a>
+          <a href="#faq" class="hover:text-wa transition">FAQ</a>
+          <a href="#book" class="hover:text-wa transition">Book</a>
+        </nav>
+        <div class="flex gap-3">
+          <a href="#" aria-label="Instagram" class="w-9 h-9 rounded-full border border-line/15 flex items-center justify-center text-fg/70 hover:text-wa hover:border-wa/40 transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zm0 4.6a5.24 5.24 0 100 10.48 5.24 5.24 0 000-10.48zm0 8.64a3.4 3.4 0 110-6.8 3.4 3.4 0 010 6.8zm6.68-8.85a1.22 1.22 0 11-2.44 0 1.22 1.22 0 012.44 0z"/></svg>
+          </a>
+          <a href="#" aria-label="Facebook" class="w-9 h-9 rounded-full border border-line/15 flex items-center justify-center text-fg/70 hover:text-wa hover:border-wa/40 transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
+          </a>
+          <a href="#" aria-label="X" class="w-9 h-9 rounded-full border border-line/15 flex items-center justify-center text-fg/70 hover:text-wa hover:border-wa/40 transition">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.63 7.58H.49l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93zm-1.29 19.5h2.04L6.49 3.24H4.3L17.61 20.65z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="mt-14 pt-6 border-t border-line/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+      <span class="wordmark text-xl">Mohammad Moslem <span class="text-wa">Tennis Dubai</span></span>
+      <p class="text-fg/40">Designed for Coach <span class="text-fg/70 font-semibold">Mohammad Moslem</span>.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ SMART STICKY CTA BAR ============ -->
+<div id="sticky-cta" class="px-4 pb-4 md:px-0 md:pb-0" role="region" aria-label="Quick booking">
+  <div class="mx-auto max-w-[1280px] md:max-w-[480px]">
+    <div class="flex items-center gap-3 bg-bg/80 backdrop-blur-md border border-line/15 rounded-2xl md:rounded-full shadow-2xl px-3 py-2.5 md:py-2">
+      <img src="images/coach.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" class="w-10 h-10 rounded-full object-cover shrink-0" alt="Coach Mohammad Moslem">
+      <span class="w-10 h-10 rounded-full bg-wa text-black font-bold items-center justify-center shrink-0 hidden">MM</span>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold leading-tight truncate">Train with Coach Mohammad Moslem</p>
+        <p class="text-xs text-fg/50 leading-tight truncate">Private 1:1 coaching in Dubai</p>
+      </div>
+      <a href="#book" data-cursor="Book" class="shrink-0 bg-wa text-black font-semibold text-sm px-4 py-2 rounded-full hover:bg-[#1ebd5b] transition">Book →</a>
+      <button id="sticky-close" aria-label="Dismiss" class="shrink-0 w-7 h-7 rounded-full text-fg/40 hover:text-fg/80 flex items-center justify-center text-sm">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PROGRESS DOTS NAV (desktop only) ============ -->
+<nav id="progress-dots" aria-label="Section navigation" role="navigation">
+  <div class="pdot-wrap" data-target="top" role="button" tabindex="0" aria-label="Home">
+    <div class="pdot active" data-pdot="top"></div>
+    <span class="pdot-tooltip">Home</span>
+  </div>
+  <div class="pdot-line"></div>
+  <div class="pdot-wrap" data-target="services" role="button" tabindex="0" aria-label="Services">
+    <div class="pdot" data-pdot="services"></div>
+    <span class="pdot-tooltip">Services</span>
+  </div>
+  <div class="pdot-line"></div>
+  <div class="pdot-wrap" data-target="method" role="button" tabindex="0" aria-label="Method">
+    <div class="pdot" data-pdot="method"></div>
+    <span class="pdot-tooltip">Method</span>
+  </div>
+  <div class="pdot-line"></div>
+  <div class="pdot-wrap" data-target="results" role="button" tabindex="0" aria-label="Results">
+    <div class="pdot" data-pdot="results"></div>
+    <span class="pdot-tooltip">Results</span>
+  </div>
+  <div class="pdot-line"></div>
+  <div class="pdot-wrap" data-target="faq" role="button" tabindex="0" aria-label="FAQ">
+    <div class="pdot" data-pdot="faq"></div>
+    <span class="pdot-tooltip">FAQ</span>
+  </div>
+  <div class="pdot-line"></div>
+  <div class="pdot-wrap" data-target="book" role="button" tabindex="0" aria-label="Book">
+    <div class="pdot" data-pdot="book"></div>
+    <span class="pdot-tooltip">Book</span>
+  </div>
+</nav>
+
+<!-- ============ BACK TO TOP ============ -->
+<button id="back-to-top" aria-label="Back to top" class="transition-all duration-300">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+
+<!-- ============ SOUND TOGGLE (opt-in) ============ -->
+<button id="sound-toggle" aria-label="Enable sound effects" aria-pressed="false"
+  class="fixed bottom-5 left-5 z-50 w-10 h-10 rounded-full bg-surface border border-line/15 text-fg/70 hover:text-wa hover:border-wa/40 flex items-center justify-center shadow-lg transition">
+  <svg data-snd-off class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3z"/><line x1="16" y1="8" x2="22" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="22" y1="8" x2="16" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <svg data-snd-on class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 00-2.5-4.03v8.06A4.5 4.5 0 0016.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+</button>
+
+<!-- ============ STICKY WHATSAPP FAB (mega) ============ -->
+<div id="wa-fab-wrap" class="fixed bottom-5 right-5 z-50 flex items-center gap-3">
+  <div id="wa-tip" class="hidden md:block opacity-0 translate-x-3 pointer-events-none bg-bg border border-line/15 shadow-xl rounded-2xl rounded-br-sm px-4 py-2.5 text-sm font-medium whitespace-nowrap">👋 Questions? Tap here</div>
+  <a id="wa-fab" href="https://wa.me/971500000000" target="_blank" rel="noopener" data-cursor="Chat"
+     aria-label="Chat with Coach Mohammad Moslem on WhatsApp"
+     class="wa-fab relative w-14 h-14 rounded-full bg-wa text-black flex items-center justify-center shadow-xl">
+    <svg id="wa-fab-icon" class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.207zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.612-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413z"/></svg>
+    <span id="wa-badge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-red-500 text-white text-xs font-bold items-center justify-center">1</span>
+    <span id="wa-label" class="absolute right-full mr-3 bg-black text-white text-sm font-semibold px-3 py-1.5 rounded-full whitespace-nowrap opacity-0 pointer-events-none">Book now</span>
+  </a>
+</div>
+
+<!-- ============ SCRIPTS ============ -->
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<!-- GSAP 3.13 (SplitText is free & bundled here; 3.12.5's SplitText 404s on the public CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js"></script>
+<script>
+  // ---- Smooth scroll (Lenis) ----
+  var lenis;
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+    function raf(t){ lenis.raf(t); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+  }
+  // anchor links use Lenis (or native fallback)
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var id = a.getAttribute('href');
+      if (id.length < 2) return;
+      var el = document.querySelector(id);
+      if (!el) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(el, { offset: -10 });
+      else el.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // ---- Reveal on scroll ----
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('[data-reveal]').forEach(function (el) { io.observe(el); });
+
+  // ---- Theme toggle (dark / light) ----
+  var root = document.documentElement;
+  var sun = document.querySelector('[data-sun]');
+  var moon = document.querySelector('[data-moon]');
+  function applyTheme(t) {
+    root.classList.toggle('light', t === 'light');
+    root.classList.toggle('dark', t !== 'light');
+    if (sun && moon) { sun.classList.toggle('hidden', t === 'light'); moon.classList.toggle('hidden', t !== 'light'); }
+  }
+  applyTheme(localStorage.getItem('theme') || 'dark');
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var next = root.classList.contains('light') ? 'dark' : 'light';
+    localStorage.setItem('theme', next); applyTheme(next);
+  });
+
+  // ---- Tennis-ball cursor: UPGRADED in PHASE 3 (Cursor 2.0) below ----
+
+  // ---- Testimonial video play ----
+  (function () {
+    var v = document.getElementById('story-video'), btn = document.getElementById('story-play');
+    if (!v || !btn) return;
+    btn.addEventListener('click', function () { v.setAttribute('controls',''); v.play(); btn.style.display='none'; });
+  })();
+
+  // ---- Newsletter & booking submit: handled in PHASE 3 (with micro-interactions) ----
+
+  // ============================================================
+  //  HERO — modern GSAP enhancements (ADDITIVE; hero only)
+  //  Lenis + IntersectionObserver above are untouched.
+  // ============================================================
+  (function () {
+    // CDN failed to load → leave the hero fully static (no errors).
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined'
+        || typeof SplitText === 'undefined' || typeof MotionPathPlugin === 'undefined') return;
+
+    gsap.registerPlugin(ScrollTrigger, SplitText, MotionPathPlugin);
+
+    // Keep ScrollTrigger in sync with the existing Lenis smooth scroll.
+    if (lenis) lenis.on('scroll', ScrollTrigger.update);
+
+    var h1 = document.getElementById('hero-h1');
+    var mm = gsap.matchMedia();
+
+    // ---------- DESKTOP (≥768px) + motion allowed: full cinematic hero ----------
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', function () {
+
+      // [1] Eyebrow typewriter reveal + blinking caret (text span only — keeps accent line)
+      var eb = document.getElementById('hero-eyebrow-text');
+      var full = eb.textContent;
+      eb.textContent = '';
+      var caret = document.createElement('span');
+      caret.textContent = '|';
+      eb.appendChild(caret);
+      var blink = gsap.to(caret, { opacity: 0, duration: 0.5, repeat: -1, yoyo: true, ease: 'steps(1)' });
+      var tw = gsap.timeline({ delay: 0.3 });
+      full.split('').forEach(function (ch) {
+        tw.call(function () { eb.insertBefore(document.createTextNode(ch), caret); }, null, '+=0.05');
+      });
+      tw.call(function () { gsap.delayedCall(0.5, function () { blink.kill(); caret.remove(); }); });
+
+      // [2] Kinetic headline — split into chars, rise + flip into place
+      var split = new SplitText(h1, { type: 'chars' });
+      var chars = split.chars;
+      gsap.set(chars, { transformPerspective: 1000, transformOrigin: '50% 100%' });
+
+      var heroTL = gsap.timeline({ delay: 0.5 });
+      heroTL.from(chars, {
+        yPercent: 100, opacity: 0, rotateX: -90,
+        duration: 1.2, ease: 'power4.out', stagger: 0.025,
+      });
+
+      // [2b] "tennis" (italic) — subtle WA-green colour sweep, slightly delayed
+      var tEl = document.getElementById('hero-tennis');
+      var tChars = chars.filter(function (c) { return tEl.contains(c); });
+      heroTL.to(tChars, { color: '#25D366', duration: 0.4, stagger: 0.05, yoyo: true, repeat: 1, ease: 'sine.inOut' }, '-=0.25');
+
+      // [2c] "imagining" — draw the underline AFTER the text lands (SVG path draw)
+      var ul = document.getElementById('hero-underline');
+      var ulLen = ul.getTotalLength();
+      gsap.set(ul, { strokeDasharray: ulLen, strokeDashoffset: ulLen });
+      heroTL.to(ul, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, '-=0.2');
+
+      // [3] Serve-trajectory: gradient line + soft glow draw themselves, ball flies along it
+      ['#hero-path', '#hero-path-glow'].forEach(function (sel) {
+        var el = document.querySelector(sel);
+        var len = el.getTotalLength();
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+        gsap.to(el, { strokeDashoffset: 0, duration: 1.5, ease: 'power1.inOut' });
+      });
+      var mp = { path: '#hero-path', alignOrigin: [0.5, 0.5] };
+      gsap.to('#hero-ball',       { motionPath: mp, duration: 1.5, ease: 'power1.inOut' });
+      gsap.to('#hero-ball-glow',  { motionPath: mp, duration: 1.5, ease: 'power1.inOut' });
+      gsap.to('#hero-ball-trail', { motionPath: mp, duration: 1.5, ease: 'power1.inOut', delay: 0.07 });
+      // gentle halo pulse once the ball settles
+      gsap.to('#hero-ball-glow', { attr: { r: 22 }, opacity: 0.25, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.6 });
+
+      // [4] Parallax depth (scrub) — video slowest, eyebrow & H1 mid, CTA fixed (1.0x)
+      var pTrig = { trigger: '#top', start: 'top top', end: 'bottom top', scrub: true };
+      gsap.to('#hero-video',     { yPercent: 12, ease: 'none', scrollTrigger: pTrig }); // bg slowest
+      gsap.to('#hero-headgroup', { y: 40,        ease: 'none', scrollTrigger: pTrig }); // eyebrow + headline drift together; CTA stays (1.0x)
+
+      // [5] Variable font-weight 800 → 900 across the hero scroll
+      var wObj = { w: 800 };
+      var weightTween = gsap.to(wObj, {
+        w: 900, ease: 'none',
+        scrollTrigger: { trigger: '#top', start: 'top top', end: 'bottom top', scrub: 1 },
+        onUpdate: function () { h1.style.fontVariationSettings = "'wght' " + Math.round(wObj.w); },
+      });
+
+      // [6] Magnetic CTAs — pull toward the cursor, elastic return
+      var radius = 100, maxOff = 12, handlers = [];
+      gsap.utils.toArray('#top [data-magnetic]').forEach(function (btn) {
+        var qx = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3' });
+        var qy = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3' });
+        function move(e) {
+          var r = btn.getBoundingClientRect();
+          var dx = e.clientX - (r.left + r.width / 2);
+          var dy = e.clientY - (r.top + r.height / 2);
+          if (Math.hypot(dx, dy) < radius + Math.max(r.width, r.height) / 2) {
+            qx(gsap.utils.clamp(-maxOff, maxOff, dx * 0.3));
+            qy(gsap.utils.clamp(-maxOff, maxOff, dy * 0.3));
+          }
+        }
+        function leave() { gsap.to(btn, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1,0.5)' }); }
+        btn.addEventListener('mousemove', move);
+        btn.addEventListener('mouseleave', leave);
+        handlers.push([btn, move, leave]);
+      });
+
+      // [7] Idle pulse-glow on the WhatsApp CTA (~every 4s)
+      var pulse = gsap.fromTo('#hero-wa',
+        { boxShadow: '0 0 0 0 rgba(37,211,102,0.5)' },
+        { boxShadow: '0 0 0 18px rgba(37,211,102,0)', duration: 1.6, ease: 'power1.out', repeat: -1, repeatDelay: 2.4 });
+
+      // cleanup if the viewport crosses the breakpoint (prevents leaks)
+      return function () {
+        blink.kill(); tw.kill(); heroTL.kill(); weightTween.kill(); pulse.kill();
+        split.revert();
+        handlers.forEach(function (h) { h[0].removeEventListener('mousemove', h[1]); h[0].removeEventListener('mouseleave', h[2]); });
+        gsap.set('#top [data-magnetic]', { clearProps: 'transform,boxShadow' });
+        h1.style.fontVariationSettings = "'wght' 800";
+      };
+    });
+
+    // ---------- MOBILE (<768px) + motion allowed: lightweight fade-in only ----------
+    mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', function () {
+      var tl = gsap.from('#top [data-hero-fade]', { opacity: 0, y: 24, duration: 0.8, ease: 'power2.out', stagger: 0.12 });
+      return function () { tl.kill(); gsap.set('#top [data-hero-fade]', { clearProps: 'all' }); };
+    });
+    // prefers-reduced-motion: reduce → neither block runs; content stays fully static.
+  })();
+
+  // ============================================================
+  // === PHASE 2: SECTION TRANSITIONS ===========================
+  //  Cinematic scroll choreography layered ON TOP of the basic
+  //  IntersectionObserver reveals (which remain as the fallback).
+  //  Entirely skipped for prefers-reduced-motion users.
+  // ============================================================
+  (function () {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // IO fallback stays
+
+    gsap.registerPlugin(ScrollTrigger);                 // SplitText/MotionPath already registered in Phase 1
+    var DESKTOP = '(min-width: 1024px)';
+    var TABLET_DOWN = '(max-width: 1023px)';
+    var REClamp = gsap.utils.clamp;
+    var p2mm = gsap.matchMedia();
+    var isMobile = window.matchMedia('(max-width: 767px)').matches;
+    var D = function (d) { return isMobile ? d * 0.7 : d; };   // ~30% snappier on mobile
+
+    // ---------------------------------------------------------
+    // [1] INTRO — line-mask reveal + paragraph x-shift + image morph
+    // ---------------------------------------------------------
+    (function intro() {
+      var h2 = document.getElementById('intro-h2');
+      if (!h2) return;
+      var tl = gsap.timeline({ scrollTrigger: { trigger: h2, start: 'top 75%' } });
+
+      // headline: split into lines, each clipped by its own mask and rising up
+      var doLines = function () {
+        var split = new SplitText(h2, { type: 'lines', mask: 'lines' });
+        tl.from(split.lines, { yPercent: 100, duration: D(1), ease: 'expo.out', stagger: 0.12 }, 0);
+      };
+      if (typeof SplitText !== 'undefined' && document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(doLines);            // wait for Inter so line-splitting is accurate
+      } else if (typeof SplitText !== 'undefined') { doLines(); }
+
+      // paragraph slides in from the left, slightly after the headline
+      tl.from('#intro-p', { x: -30, opacity: 0, duration: D(0.9), ease: 'power3.out' }, 0.4);
+
+      // image grid: circle → rounded-square morph + scale/opacity
+      tl.from('#intro-images > *', {
+        scale: 0.85, opacity: 0, borderRadius: '50%',
+        duration: D(1), ease: 'power3.out', stagger: 0.15, force3D: true,
+      }, 0.5);
+    })();
+
+    // ---------------------------------------------------------
+    // [2] COACHING — horizontal pinned scroll (desktop) / scale-in (tablet & below)
+    // ---------------------------------------------------------
+    p2mm.add(DESKTOP, function () {
+      var container = document.querySelector('#services > div');
+      var track = document.getElementById('coaching-track');
+      var items = gsap.utils.toArray('#coaching-track > *');
+      if (!track || !items.length) return;
+
+      // turn the responsive grid into a single horizontal row
+      gsap.set(container, { overflow: 'hidden' });
+      gsap.set(track, { display: 'flex', flexWrap: 'nowrap', width: 'max-content' });
+      gsap.set(items, { flex: '0 0 auto', width: 'min(70vw, 440px)', height: 'min(54vh, 440px)', force3D: true });
+
+      var distance = function () { return Math.max(0, track.scrollWidth - container.clientWidth); };
+
+      // progress dots (injected — desktop only)
+      var dots = document.createElement('div');
+      dots.className = 'flex justify-center gap-2.5 mt-10';
+      items.forEach(function (_, i) {
+        var d = document.createElement('span');
+        d.className = 'h-2 w-2 rounded-full transition-colors duration-300 ' + (i === 0 ? 'bg-wa' : 'bg-fg/20');
+        dots.appendChild(d);
+      });
+      container.appendChild(dots);
+      function setDot(idx) {
+        Array.prototype.forEach.call(dots.children, function (d, i) {
+          d.className = 'h-2 w-2 rounded-full transition-colors duration-300 ' + (i === idx ? 'bg-wa' : 'bg-fg/20');
+        });
+      }
+
+      var hTween = gsap.to(track, {
+        x: function () { return -distance(); },
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#services', start: 'top top',
+          end: function () { return '+=' + (distance() + window.innerHeight * 0.4); },
+          pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true,
+          onUpdate: function (self) { setDot(Math.round(self.progress * (items.length - 1))); },
+        },
+      });
+
+      // each item peaks (scale 1.05 + green glow) as it crosses centre
+      items.forEach(function (it) {
+        gsap.timeline({ scrollTrigger: { trigger: it, containerAnimation: hTween, start: 'left 85%', end: 'right 15%', scrub: true } })
+          .fromTo(it, { scale: 0.9 }, { scale: 1.05, ease: 'sine.out', duration: 0.5 })
+          .to(it, { scale: 0.9, ease: 'sine.in', duration: 0.5 })
+          .fromTo(it, { boxShadow: '0 0 0 rgba(37,211,102,0)' }, { boxShadow: '0 24px 60px -12px rgba(37,211,102,0.28)', ease: 'sine.out', duration: 0.5 }, 0)
+          .to(it, { boxShadow: '0 0 0 rgba(37,211,102,0)', ease: 'sine.in', duration: 0.5 }, 0.5);
+      });
+
+      return function () { dots.remove(); }; // gsap.set inline styles auto-revert via matchMedia context
+    });
+
+    p2mm.add(TABLET_DOWN, function () {
+      // keep vertical grid — just a nicer scale-in reveal
+      var t = gsap.from('#coaching-track > *', {
+        scale: 0.9, opacity: 0, duration: D(0.7), ease: 'power3.out', stagger: 0.1, force3D: true,
+        scrollTrigger: { trigger: '#coaching-track', start: 'top 80%' },
+      });
+      return function () { t.kill(); gsap.set('#coaching-track > *', { clearProps: 'all' }); };
+    });
+
+    // ---------------------------------------------------------
+    // [3] MOMENTS GALLERY — clip-path reveal + hover focus
+    // ---------------------------------------------------------
+    (function gallery() {
+      var imgs = gsap.utils.toArray('#gallery img');
+      if (!imgs.length) return;
+      gsap.set(imgs, { clipPath: 'inset(100% 0 0 0)', force3D: true });
+      gsap.to(imgs, {
+        clipPath: 'inset(0% 0 0 0)', duration: D(1.2), ease: 'power3.out', stagger: 0.1,
+        scrollTrigger: { trigger: '#gallery', start: 'top 80%' },
+      });
+
+      // hover focus (desktop pointers only)
+      p2mm.add(DESKTOP, function () {
+        var enter = [], leave = [];
+        imgs.forEach(function (img) {
+          var onEnter = function () {
+            gsap.to(img, { scale: 1.08, filter: 'brightness(1.1)', duration: 0.4, ease: 'power2.out' });
+            gsap.to(imgs.filter(function (o) { return o !== img; }), { opacity: 0.5, duration: 0.4 });
+          };
+          var onLeave = function () {
+            gsap.to(img, { scale: 1, filter: 'brightness(1)', duration: 0.4, ease: 'power2.out' });
+            gsap.to(imgs, { opacity: 1, duration: 0.4 });
+          };
+          img.addEventListener('mouseenter', onEnter);
+          img.addEventListener('mouseleave', onLeave);
+          enter.push([img, onEnter]); leave.push([img, onLeave]);
+        });
+        return function () {
+          enter.forEach(function (h) { h[0].removeEventListener('mouseenter', h[1]); });
+          leave.forEach(function (h) { h[0].removeEventListener('mouseleave', h[1]); });
+        };
+      });
+    })();
+
+    // ---------------------------------------------------------
+    // [4] SCROLL-VELOCITY SKEW on every <img> (≥768px) — Apple-style
+    // ---------------------------------------------------------
+    p2mm.add('(min-width: 768px)', function () {
+      var imgs = gsap.utils.toArray('img');
+      gsap.set(imgs, { transformOrigin: 'center center', force3D: true });
+      var skewTo = gsap.quickTo(imgs, 'skewY', { duration: 0.5, ease: 'power3' });
+      var proxy = { s: 0 };
+      var clamp = REClamp.bind(null, -4, 4);
+      var st = ScrollTrigger.create({
+        onUpdate: function (self) {
+          var s = clamp(self.getVelocity() / -320);
+          if (Math.abs(s) > Math.abs(proxy.s)) {
+            proxy.s = s;
+            gsap.to(proxy, { s: 0, duration: 0.8, ease: 'power3', overwrite: true, onUpdate: function () { skewTo(proxy.s); } });
+          }
+        },
+      });
+      return function () { st.kill(); gsap.set(imgs, { clearProps: 'skewY,transform' }); };
+    });
+
+    // ---------------------------------------------------------
+    // [5] TRUSTED BY — count-up stats + green glow on completion (all breakpoints)
+    // ---------------------------------------------------------
+    (function counters() {
+      var nums = gsap.utils.toArray('.stat-num');
+      if (!nums.length) return;
+      ScrollTrigger.create({
+        trigger: '#stats', start: 'top 80%', once: true,
+        onEnter: function () {
+          nums.forEach(function (el, i) {
+            var to = parseFloat(el.getAttribute('data-count')) || 0;
+            var dec = parseInt(el.getAttribute('data-dec') || '0', 10);
+            var obj = { v: 0 };
+            gsap.to(obj, {
+              v: to, duration: D(2), ease: 'power2.out', delay: i * 0.15,
+              onUpdate: function () { el.textContent = obj.v.toFixed(dec); },
+              onComplete: function () {
+                el.textContent = to.toFixed(dec);
+                var card = el.closest('.stat-card');
+                if (card) gsap.fromTo(card,
+                  { boxShadow: '0 0 0 rgba(37,211,102,0)' },
+                  { boxShadow: '0 0 38px rgba(37,211,102,0.30)', duration: 0.6, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+              },
+            });
+          });
+        },
+      });
+    })();
+
+    // ---------------------------------------------------------
+    // [6] BODY BACKGROUND MORPH — subtle dark-tone shift between sections (dark theme only)
+    // ---------------------------------------------------------
+    (function bgMorph() {
+      var rootEl = document.documentElement;
+      var dark = function () { return rootEl.classList.contains('dark'); };
+      var cur = { r: 0, g: 0, b: 0 };                       // numeric proxy → clean interpolation
+      function apply() { if (dark()) rootEl.style.setProperty('--bg', Math.round(cur.r) + ' ' + Math.round(cur.g) + ' ' + Math.round(cur.b)); }
+      // [section selector, target rgb channels] — faint green-black lift, dark theme only
+      var scenes = [
+        ['#services', [8, 12, 8]],
+        ['#results',  [8, 12, 8]],
+        ['#faq',      [6, 10, 6]],
+      ];
+      scenes.forEach(function (sc) {
+        var el = document.querySelector(sc[0]);
+        if (!el) return;
+        ScrollTrigger.create({
+          trigger: el, start: 'top 60%', end: 'bottom 40%',
+          onToggle: function (self) {
+            if (!dark()) return;
+            var t = self.isActive ? sc[1] : [0, 0, 0];
+            gsap.to(cur, { r: t[0], g: t[1], b: t[2], duration: 0.8, ease: 'sine.inOut', onUpdate: apply, overwrite: true });
+          },
+        });
+      });
+      // switching to light → drop the inline override so the theme's --bg wins again
+      var tgl = document.getElementById('theme-toggle');
+      if (tgl) tgl.addEventListener('click', function () {
+        setTimeout(function () { if (!dark()) { gsap.killTweensOf(cur); rootEl.style.removeProperty('--bg'); cur.r = cur.g = cur.b = 0; } }, 0);
+      });
+    })();
+
+    // ---------------------------------------------------------
+    // [7] TESTIMONIALS — directional stagger entry + hover lift / sibling dim
+    // ---------------------------------------------------------
+    (function testimonials() {
+      var cards = gsap.utils.toArray('#testimonials > div');
+      if (!cards.length) return;
+      var froms = [{ x: -60 }, { y: 60 }, { x: 60 }];
+      cards.forEach(function (card, i) {
+        gsap.from(card, Object.assign({ opacity: 0, duration: D(1), ease: 'power3.out', delay: i * 0.2, force3D: true,
+          scrollTrigger: { trigger: '#testimonials', start: 'top 78%' } }, froms[i % 3]));
+      });
+      p2mm.add(DESKTOP, function () {
+        var hs = [];
+        cards.forEach(function (card) {
+          var onEnter = function () {
+            gsap.to(card, { y: -8, boxShadow: '0 24px 50px -16px rgba(0,0,0,0.55)', duration: 0.35, ease: 'power2.out' });
+            gsap.to(cards.filter(function (c) { return c !== card; }), { opacity: 0.6, duration: 0.35 });
+          };
+          var onLeave = function () {
+            gsap.to(card, { y: 0, boxShadow: '0 0 0 rgba(0,0,0,0)', duration: 0.35, ease: 'power2.out' });
+            gsap.to(cards, { opacity: 1, duration: 0.35 });
+          };
+          card.addEventListener('mouseenter', onEnter);
+          card.addEventListener('mouseleave', onLeave);
+          hs.push([card, onEnter, onLeave]);
+        });
+        return function () { hs.forEach(function (h) { h[0].removeEventListener('mouseenter', h[1]); h[0].removeEventListener('mouseleave', h[2]); }); };
+      });
+    })();
+
+    // ---------------------------------------------------------
+    // [8] FAQ — stagger-in from left + smooth accordion height
+    // ---------------------------------------------------------
+    (function faq() {
+      var items = gsap.utils.toArray('#faq details');
+      if (!items.length) return;
+      gsap.from(items, {
+        x: -40, opacity: 0, duration: D(0.7), ease: 'power3.out', stagger: 0.1, force3D: true,
+        scrollTrigger: { trigger: '#faq', start: 'top 78%' },
+      });
+
+      // animate open/close height smoothly instead of the native snap
+      items.forEach(function (d) {
+        var summary = d.querySelector('summary');
+        var panel = d.querySelector('p');
+        summary.addEventListener('click', function (e) {
+          e.preventDefault();
+          if (d.open) {
+            gsap.set(panel, { overflow: 'hidden' });
+            gsap.to(panel, { height: 0, opacity: 0, marginTop: 0, duration: 0.35, ease: 'power2.inOut',
+              onComplete: function () { d.removeAttribute('open'); gsap.set(panel, { clearProps: 'height,opacity,marginTop,overflow' }); } });
+          } else {
+            d.setAttribute('open', '');
+            gsap.set(panel, { overflow: 'hidden' });
+            gsap.from(panel, { height: 0, opacity: 0, marginTop: 0, duration: 0.4, ease: 'power2.out',
+              onComplete: function () { gsap.set(panel, { clearProps: 'height,overflow' }); } });
+          }
+        });
+      });
+    })();
+
+    // ---------------------------------------------------------
+    // [9] MARQUEE — seamless loop that reacts to scroll velocity (+ hover pause)
+    // ---------------------------------------------------------
+    (function marquee() {
+      var track = document.querySelector('#marquee .marquee-track');
+      var wrap = document.getElementById('marquee');
+      if (!track) return;
+
+      // seamless drift: two identical groups → shift exactly one group width
+      var loop = gsap.to(track, { xPercent: -50, duration: 24, ease: 'none', repeat: -1 });
+
+      // scroll velocity → temporary speed boost + direction, easing back to a calm base
+      ScrollTrigger.create({
+        onUpdate: function (self) {
+          var v = self.getVelocity();
+          if (!v) return;
+          var dir = v < 0 ? -1 : 1;                                  // scroll up → reverse
+          var boost = gsap.utils.clamp(1, 6, Math.abs(v) / 250);
+          gsap.killTweensOf(loop);
+          loop.timeScale(boost * dir);
+          gsap.to(loop, { timeScale: dir, duration: 1, ease: 'power2.out' }); // settle to base, keep last direction
+        },
+      });
+
+      // refined touch: pause on hover (desktop pointers)
+      if (wrap && window.matchMedia('(pointer:fine)').matches) {
+        wrap.addEventListener('mouseenter', function () { gsap.to(loop, { timeScale: 0, duration: 0.4 }); });
+        wrap.addEventListener('mouseleave', function () { gsap.to(loop, { timeScale: 1, duration: 0.5 }); });
+      }
+    })();
+
+    // Recalculate all triggers once everything (incl. video & fonts) has settled.
+    window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+  })();
+
+  // ============================================================
+  // === PHASE 3: HIGH-CONVERSION INTERACTIONS ==================
+  // ============================================================
+  (function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var hasGsap = (typeof gsap !== 'undefined');
+    var ST = (typeof ScrollTrigger !== 'undefined') ? ScrollTrigger : null;
+    var fineCursor = window.matchMedia('(pointer:fine) and (min-width:1024px)').matches;
+
+    // --- Sound effects (opt-in, Web Audio synthesis; OFF by default) ---
+    var soundEnabled = localStorage.getItem('ms-sound') === 'on';
+    var audioCtx = null;
+    function getAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }
+    function tone(freq, dur, type, vol) {
+      if (!soundEnabled) return;
+      try {
+        var c = getAudio(), o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine'; o.frequency.value = freq;
+        o.connect(g); g.connect(c.destination);
+        g.gain.setValueAtTime(vol || 0.05, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+        o.start(); o.stop(c.currentTime + dur);
+      } catch (e) {}
+    }
+    function playTick() { tone(220, 0.05, 'sine', 0.04); }
+    function playChime() { tone(880, 0.18, 'sine', 0.05); }
+    function playThwack() {
+      if (!soundEnabled) return;
+      try {
+        var c = getAudio(), o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(420, c.currentTime);
+        o.frequency.exponentialRampToValueAtTime(90, c.currentTime + 0.12);
+        g.gain.setValueAtTime(0.18, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.13);
+        o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.14);
+      } catch (e) {}
+    }
+    var sndBtn = document.getElementById('sound-toggle');
+    var sndOn = sndBtn && sndBtn.querySelector('[data-snd-on]');
+    var sndOff = sndBtn && sndBtn.querySelector('[data-snd-off]');
+    function reflectSound() {
+      if (!sndBtn) return;
+      sndBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+      sndBtn.setAttribute('aria-label', soundEnabled ? 'Mute sound effects' : 'Enable sound effects');
+      if (sndOn) sndOn.classList.toggle('hidden', !soundEnabled);
+      if (sndOff) sndOff.classList.toggle('hidden', soundEnabled);
+    }
+    if (sndBtn) {
+      reflectSound();
+      sndBtn.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem('ms-sound', soundEnabled ? 'on' : 'off');
+        reflectSound();
+        if (soundEnabled) { getAudio(); playThwack(); }
+      });
+    }
+
+    // --- Scroll progress bar ---
+    var bar = document.getElementById('scroll-progress');
+    if (bar) {
+      var ticking = false;
+      function updateBar() {
+        ticking = false;
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        var p = h > 0 ? Math.min(1, window.scrollY / h) : 0;
+        bar.style.transform = 'scaleX(' + p + ')';
+        bar.classList.toggle('done', p > 0.995);
+      }
+      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(updateBar); } }, { passive: true });
+      updateBar();
+    }
+
+    // --- Scroll milestone chimes (every 25%) ---
+    (function () {
+      var hit = { 25: false, 50: false, 75: false, 100: false };
+      window.addEventListener('scroll', function () {
+        if (!soundEnabled) return;
+        var h = document.documentElement.scrollHeight - window.innerHeight; if (h <= 0) return;
+        var p = Math.round(window.scrollY / h * 100);
+        [25, 50, 75, 100].forEach(function (m) { if (p >= m && !hit[m]) { hit[m] = true; playChime(); } });
+      }, { passive: true });
+    })();
+
+    // --- data-cursor labels (assigned in JS to avoid markup churn) ---
+    document.querySelectorAll('a[href*="wa.me"]').forEach(function (a) { if (!a.dataset.cursor) a.dataset.cursor = 'Chat'; });
+    document.querySelectorAll('img').forEach(function (i) { if (!i.closest('#sticky-cta') && !i.dataset.cursor) i.dataset.cursor = 'View'; });
+    document.querySelectorAll('input,textarea,select').forEach(function (i) { if (!i.dataset.cursor) i.dataset.cursor = 'Type'; });
+    var _play = document.getElementById('story-play'); if (_play) _play.dataset.cursor = 'Play';
+    document.querySelectorAll('h1,h2,h3').forEach(function (h) { if (!h.dataset.cursor) h.dataset.cursor = 'text'; });
+
+    // --- Cursor 2.0 (desktop fine pointer, motion on) ---
+    if (hasGsap && fineCursor && !reduce) {
+      document.documentElement.classList.add('ball-cursor-on');
+      var ball = document.getElementById('ball-cursor');
+      var ballInner = document.getElementById('cursor-ball');
+      var trail = document.getElementById('ball-trail');
+      var clbl = document.getElementById('cursor-label');
+      gsap.set([ball, trail], { xPercent: -50, yPercent: -50 });
+      var bx = gsap.quickTo(ball, 'x', { duration: 0.12, ease: 'power3' });
+      var by = gsap.quickTo(ball, 'y', { duration: 0.12, ease: 'power3' });
+      var trx = gsap.quickTo(trail, 'x', { duration: 0.38, ease: 'power3' });
+      var trly = gsap.quickTo(trail, 'y', { duration: 0.38, ease: 'power3' });
+      window.addEventListener('mousemove', function (e) { bx(e.clientX); by(e.clientY); trx(e.clientX); trly(e.clientY); });
+
+      var spin = gsap.to(ballInner, { rotation: 360, duration: 3, repeat: -1, ease: 'none', paused: true });
+      var cmode = '';
+      function setMode(m, text) {
+        if (m === 'label') {
+          ball.classList.add('is-label'); clbl.textContent = text || '';
+          if (cmode !== 'label') { gsap.to(ballInner, { width: 50, height: 50, borderRadius: 9999, duration: 0.25, ease: 'power3' }); spin.play(); }
+        } else if (m === 'text') {
+          if (cmode === 'text') { cmode = m; return; }
+          ball.classList.remove('is-label'); spin.pause(); gsap.set(ballInner, { rotation: 0 });
+          gsap.to(ballInner, { width: 2, height: 24, borderRadius: 1, duration: 0.25, ease: 'power3' });
+        } else {
+          if (cmode === 'default') return;
+          ball.classList.remove('is-label'); spin.pause(); gsap.set(ballInner, { rotation: 0 });
+          gsap.to(ballInner, { width: 22, height: 22, borderRadius: 9999, duration: 0.25, ease: 'power3' });
+        }
+        cmode = m;
+      }
+      document.addEventListener('mouseover', function (e) {
+        var el = e.target.closest('[data-cursor]');
+        if (el) { var v = el.dataset.cursor; if (v === 'text') setMode('text'); else setMode('label', v); }
+        else setMode('default');
+      });
+      document.addEventListener('mousedown', function () { gsap.to(ballInner, { scale: 0.7, duration: 0.1, ease: 'power2.out' }); });
+      document.addEventListener('mouseup', function () { gsap.to(ballInner, { scale: 1, duration: 0.45, ease: 'elastic.out(1,0.4)', startAt: { scale: 1.2 } }); });
+      // motion-blur stretch tied to scroll speed
+      var lastY = window.scrollY, blurT;
+      window.addEventListener('scroll', function () {
+        var dy = Math.abs(window.scrollY - lastY); lastY = window.scrollY;
+        var s = gsap.utils.clamp(0, 0.55, dy / 60);
+        gsap.to(ballInner, { scaleY: 1 + s, scaleX: 1 - s * 0.4, duration: 0.1, overwrite: 'auto' });
+        clearTimeout(blurT); blurT = setTimeout(function () { gsap.to(ballInner, { scaleY: 1, scaleX: 1, duration: 0.4, ease: 'power2.out' }); }, 120);
+      }, { passive: true });
+    }
+
+    // --- Primary CTAs: collect, add sweep + ripple (+ magnetic on desktop) ---
+    var primaryCTAs = [];
+    document.querySelectorAll('a,button').forEach(function (el) {
+      var t = (el.textContent || '').toLowerCase();
+      var isPill = el.className && /rounded-full/.test(el.className);
+      if (isPill && (/whatsapp|book|subscribe|send|view gallery|view blog|start/.test(t) || el.id === 'wa-fab')) {
+        if (el.id !== 'wa-fab') el.classList.add('cta-sweep'); // FAB excluded (badge/label sit outside)
+        primaryCTAs.push(el);
+      }
+    });
+    // ripple + hover tick (all devices)
+    primaryCTAs.forEach(function (el) {
+      if (el.id !== 'wa-fab') el.classList.add('ripple-host');
+      el.addEventListener('click', function (e) {
+        if (el.id !== 'wa-fab') {
+          var r = el.getBoundingClientRect(), span = document.createElement('span');
+          span.className = 'ripple';
+          var size = Math.max(r.width, r.height) * 2;
+          span.style.width = span.style.height = size + 'px';
+          span.style.left = (e.clientX - r.left) + 'px'; span.style.top = (e.clientY - r.top) + 'px';
+          el.appendChild(span);
+          if (hasGsap) gsap.fromTo(span, { scale: 0, opacity: 0.55 }, { scale: 1, opacity: 0, duration: 0.6, ease: 'power2.out', onComplete: function () { span.remove(); } });
+          else setTimeout(function () { span.remove(); }, 600);
+        }
+        playThwack();
+      });
+      el.addEventListener('mouseenter', playTick);
+    });
+    // magnetic + idle breathing (desktop, motion on; skip Hero — Phase 1 owns those)
+    if (hasGsap && fineCursor && !reduce) {
+      primaryCTAs.forEach(function (btn) {
+        if (btn.id === 'wa-fab' || btn.closest('#top')) return;
+        var ic = btn.querySelector('svg');
+        var qx = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3' });
+        var qy = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3' });
+        var radius = 120, maxOff = 15;
+        btn.addEventListener('mousemove', function (e) {
+          var r = btn.getBoundingClientRect();
+          var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+          if (Math.hypot(dx, dy) < radius + Math.max(r.width, r.height) / 2) {
+            qx(gsap.utils.clamp(-maxOff, maxOff, dx * 0.35));
+            qy(gsap.utils.clamp(-maxOff, maxOff, dy * 0.35));
+            if (ic) gsap.to(ic, { x: dx * 0.12, y: dy * 0.12, duration: 0.4, ease: 'power3', overwrite: 'auto' }); // inner parallax (depth)
+          }
+        });
+        btn.addEventListener('mouseleave', function () {
+          gsap.to(btn, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1,0.5)' });
+          if (ic) gsap.to(ic, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1,0.5)' });
+        });
+      });
+      primaryCTAs.filter(function (b) { return /bg-wa/.test(b.className) && b.id !== 'wa-fab' && !b.closest('#top'); })
+        .forEach(function (b) {
+          gsap.fromTo(b, { boxShadow: '0 0 0 0 rgba(37,211,102,0.35)' },
+            { boxShadow: '0 0 0 8px rgba(37,211,102,0)', duration: 1.6, ease: 'power1.out', repeat: -1, repeatDelay: 1.4 });
+        });
+    }
+
+    // --- WhatsApp FAB mega-upgrade ---
+    (function () {
+      var fab = document.getElementById('wa-fab'); if (!fab) return;
+      var badge = document.getElementById('wa-badge');
+      var tip = document.getElementById('wa-tip');
+      var labelEl = document.getElementById('wa-label');
+      var icon = document.getElementById('wa-fab-icon');
+      var hero = document.getElementById('top');
+
+      // notification "1" badge after 8s
+      setTimeout(function () {
+        if (!badge) return; badge.classList.remove('hidden'); badge.classList.add('flex');
+        if (hasGsap && !reduce) gsap.from(badge, { scale: 0, duration: 0.5, ease: 'back.out(2)' });
+      }, 8000);
+
+      // first-scroll nudge bubble (once per session)
+      if (tip && !sessionStorage.getItem('ms-watip')) {
+        var armed = true;
+        var onFirst = function () {
+          if (!armed) return; armed = false;
+          window.removeEventListener('scroll', onFirst);
+          setTimeout(function () {
+            sessionStorage.setItem('ms-watip', '1');
+            if (hasGsap && !reduce) gsap.to(tip, { opacity: 1, x: 0, duration: 0.4, ease: 'power3.out' });
+            else { tip.style.opacity = 1; tip.style.transform = 'none'; }
+            setTimeout(function () {
+              if (hasGsap && !reduce) gsap.to(tip, { opacity: 0, x: 12, duration: 0.4 }); else tip.style.opacity = 0;
+            }, 6000);
+          }, 5000);
+        };
+        window.addEventListener('scroll', onFirst, { passive: true });
+      }
+
+      // hover: scale + icon wiggle + "Chat..." tooltip
+      if (hasGsap && !reduce) {
+        fab.addEventListener('mouseenter', function () {
+          gsap.to(fab, { scale: 1.15, duration: 0.3, ease: 'back.out(2)' });
+          gsap.fromTo(icon, { rotation: -12 }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1,0.4)' });
+          labelEl.textContent = 'Chat with Coach Mohammad Moslem';
+          gsap.to(labelEl, { opacity: 1, duration: 0.25 });
+        });
+        fab.addEventListener('mouseleave', function () {
+          gsap.to(fab, { scale: 1, duration: 0.3 });
+          gsap.to(labelEl, { opacity: 0, duration: 0.2 });
+        });
+        fab.addEventListener('mousedown', function () { gsap.to(fab, { scale: 0.85, duration: 0.1 }); });
+        fab.addEventListener('mouseup', function () { gsap.to(fab, { scale: 1.15, duration: 0.4, ease: 'elastic.out(1,0.4)' }); });
+      }
+      fab.addEventListener('click', playThwack);
+
+      // scroll past hero → "Book now" label slides out for 3s
+      if (ST && hero) {
+        ST.create({
+          trigger: hero, start: 'bottom top', once: true,
+          onEnter: function () {
+            if (reduce || !hasGsap) return;
+            labelEl.textContent = 'Book now';
+            gsap.to(labelEl, { opacity: 1, duration: 0.3 });
+            gsap.delayedCall(3, function () { gsap.to(labelEl, { opacity: 0, duration: 0.3 }); });
+          },
+        });
+      }
+    })();
+
+    // --- Smart sticky CTA bar ---
+    (function () {
+      var sb = document.getElementById('sticky-cta'); if (!sb) return;
+      var hero = document.getElementById('top'); var book = document.getElementById('book');
+      var shown = false, dismissed = false, bookVisible = false;
+      var isDesk = function () { return window.innerWidth >= 768; };
+      if (hasGsap) gsap.set(sb, { xPercent: isDesk() ? -50 : 0, yPercent: 140 });
+      function show() {
+        if (dismissed || bookVisible || shown) return; shown = true;
+        if (hasGsap && !reduce) gsap.to(sb, { yPercent: 0, duration: 0.6, ease: 'back.out(1.4)' });
+        else if (hasGsap) gsap.set(sb, { yPercent: 0 });
+        else sb.style.transform = 'none';
+      }
+      function hide() {
+        if (!shown) { /* still allow programmatic hide */ }
+        shown = false;
+        if (hasGsap) gsap.to(sb, { yPercent: 140, duration: 0.4, ease: 'power2.in' });
+        else sb.style.transform = '';
+      }
+      if (ST && hero) ST.create({ trigger: hero, start: 'bottom top', onEnter: show, onLeaveBack: hide });
+      if (ST && book) ST.create({
+        trigger: book, start: 'top bottom', end: 'bottom top',
+        onToggle: function (self) { bookVisible = self.isActive; if (self.isActive) hide(); else if (window.scrollY > (hero ? hero.offsetHeight * 0.9 : 600)) show(); },
+      });
+      var close = document.getElementById('sticky-close');
+      if (close) close.addEventListener('click', function () { dismissed = true; hide(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dismissed = true; hide(); } });
+    })();
+
+    // --- Form micro-interactions (focus glow, label float, checkmark, stagger, submit transform, shake) ---
+    (function () {
+      function emailValid(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+      ['#booking-form', '#newsletter-form'].forEach(function (sel) {
+        var form = document.querySelector(sel); if (!form) return;
+        form.setAttribute('novalidate', '');
+        form.querySelectorAll('input,textarea,select').forEach(function (field) {
+          var host = field.parentElement;
+          if (host && getComputedStyle(host).position === 'static') host.classList.add('field-wrap');
+          field.addEventListener('focus', function () {
+            field.classList.add('field-focus');
+            var lbl = host && host.querySelector('label'); if (lbl) lbl.classList.add('lbl-active');
+          });
+          field.addEventListener('blur', function () {
+            field.classList.remove('field-focus');
+            var lbl = host && host.querySelector('label'); if (lbl && !field.value) lbl.classList.remove('lbl-active');
+          });
+          if (field.name === 'name') { // valid-state checkmark (booking name)
+            var chk = document.createElement('span'); chk.className = 'field-check';
+            chk.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>';
+            if (host) host.appendChild(chk);
+            field.addEventListener('input', function () { chk.classList.toggle('show', field.value.trim().length >= 2); });
+          }
+        });
+      });
+      // stagger entry on booking fields
+      if (hasGsap && !reduce && ST) {
+        var bform = document.getElementById('booking-form');
+        if (bform) gsap.from(bform.querySelectorAll('input,select,textarea,button'),
+          { opacity: 0, y: 18, duration: 0.5, stagger: 0.08, ease: 'power2.out', scrollTrigger: { trigger: bform, start: 'top 82%' } });
+      }
+      function validate(form) {
+        var ok = true;
+        form.querySelectorAll('[required]').forEach(function (f) {
+          var valid = f.type === 'email' ? emailValid(f.value) : f.value.trim().length > 0;
+          if (!valid) {
+            ok = false; f.classList.add('field-error', 'shake');
+            setTimeout(function () { f.classList.remove('shake'); }, 350);
+            f.addEventListener('input', function clr() { f.classList.remove('field-error'); f.removeEventListener('input', clr); });
+          }
+        });
+        return ok;
+      }
+      // booking → spinner → check → open prefilled WhatsApp (popup reserved in-gesture)
+      var bf = document.getElementById('booking-form');
+      if (bf) {
+        var bbtn = bf.querySelector('button[type=submit]');
+        bf.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!validate(bf)) { playTick(); return; }
+          var win = window.open('', '_blank');
+          var orig = bbtn.innerHTML; bbtn.disabled = true; bbtn.innerHTML = '<span class="spinner"></span>'; playTick();
+          setTimeout(function () {
+            bbtn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:.4rem;">✓ Opening WhatsApp…</span>'; playChime();
+            setTimeout(function () {
+              var f = new FormData(bf);
+              var msg = 'Hi Coach Mohammad Moslem, I\'d like to book a session.\n'
+                + 'Name: ' + (f.get('name') || '') + '\nLevel: ' + (f.get('level') || '')
+                + '\nPreferred time: ' + (f.get('time') || '-') + '\nNote: ' + (f.get('note') || '-');
+              var url = 'https://wa.me/971500000000?text=' + encodeURIComponent(msg);
+              if (win) win.location = url; else window.location.href = url;
+              bbtn.innerHTML = orig; bbtn.disabled = false;
+            }, 700);
+          }, 800);
+        });
+      }
+      // newsletter → spinner → subscribed
+      var nf = document.getElementById('newsletter-form');
+      if (nf) {
+        var nbtn = nf.querySelector('button[type=submit]'); var done = document.getElementById('newsletter-done');
+        nf.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!validate(nf)) { playTick(); return; }
+          var orig = nbtn.innerHTML; nbtn.disabled = true;
+          nbtn.innerHTML = '<span class="spinner" style="border-color:rgba(255,255,255,.4);border-top-color:#fff;"></span>'; playTick();
+          setTimeout(function () {
+            nbtn.innerHTML = '✓ Subscribed'; playChime();
+            setTimeout(function () { nf.classList.add('hidden'); if (done) done.classList.remove('hidden'); }, 650);
+          }, 800);
+        });
+      }
+    })();
+
+    // --- Image hover reactions (desktop, motion on; skip gallery & coaching-track to avoid Phase 2 conflicts) ---
+    if (hasGsap && fineCursor && !reduce) {
+      var imgs = Array.prototype.slice.call(document.querySelectorAll('img')).filter(function (im) {
+        return !im.closest('#gallery') && !im.closest('#coaching-track') && !im.closest('#sticky-cta') && !im.closest('header');
+      });
+      imgs.forEach(function (im) {
+        if (getComputedStyle(im).objectFit !== 'cover') return; // only photo tiles
+        im.addEventListener('mouseenter', function () { gsap.to(im, { scale: 1.05, filter: 'brightness(1.06)', duration: 0.4, ease: 'power2.out' }); });
+        im.addEventListener('mouseleave', function () { gsap.to(im, { scale: 1, filter: 'brightness(1)', duration: 0.4 }); });
+      });
+    }
+
+    // --- Global text-link underline + smooth colour shift ---
+    document.querySelectorAll('a').forEach(function (a) {
+      var c = a.className || '';
+      if (/rounded-full/.test(c) || a.id === 'wa-fab' || a.closest('#sticky-cta')) return;       // skip pills/FAB
+      if (a.querySelector('svg') && !a.textContent.trim()) return;                                 // skip icon-only
+      a.classList.add('lnk', 'transition-colors');
+    });
+
+    // --- FAQ click feedback (green flash) ---
+    document.querySelectorAll('#faq details summary').forEach(function (s) {
+      s.addEventListener('click', function () {
+        var d = s.closest('details');
+        d.classList.remove('faq-flash'); void d.offsetWidth; d.classList.add('faq-flash');
+        playTick();
+      });
+    });
+  })();
+
+  // === PHASE 4: METHOD STORYTELLING ==========================
+  (function () {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+    var section = document.getElementById('method');
+    if (!section) return;
+
+    var imgs   = gsap.utils.toArray('#method [data-mimg]');
+    var phases = gsap.utils.toArray('#method .method-phase');
+    var railDots = gsap.utils.toArray('#method-rail .method-dot');
+    var mobDots  = gsap.utils.toArray('#method-mdots .method-dot');
+    var ball   = document.getElementById('method-ball');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // crossfade the sticky image + sync both progress-dot rows
+    function activate(i) {
+      imgs.forEach(function (im, idx) {
+        gsap.to(im, { opacity: idx === i ? 1 : 0, scale: idx === i ? 1 : 1.05, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
+      });
+      railDots.concat(mobDots).forEach(function (d) { d.classList.toggle('is-on', +d.dataset.dot === i); });
+    }
+
+    // initial state
+    gsap.set(imgs, { opacity: 0, scale: 1.05 });
+    if (imgs[0]) gsap.set(imgs[0], { opacity: 1, scale: 1 });
+    activate(0);
+
+    // reduced motion → leave everything static (phase-1 image, all text visible)
+    if (reduce) return;
+
+    var mm = gsap.matchMedia();
+
+    // ---------- DESKTOP (≥1024px): sticky image + scroll-driven story ----------
+    mm.add('(min-width:1024px)', function () {
+      var splits = [];
+
+      phases.forEach(function (ph) {
+        var imgIdx = +ph.dataset.img;
+
+        // image crossfade as each phase reaches center
+        ScrollTrigger.create({
+          trigger: ph, start: 'top center', end: 'bottom center',
+          onEnter: function () { activate(imgIdx); },
+          onEnterBack: function () { activate(imgIdx); },
+        });
+
+        // text reveal (one-shot, reverses on scroll-back)
+        var num = ph.querySelector('.method-num');
+        var title = ph.querySelector('h3');
+        var desc = ph.querySelector('p');
+        var bullets = ph.querySelectorAll('li');
+        var split = new SplitText(title, { type: 'words' });
+        splits.push(split);
+
+        gsap.timeline({ scrollTrigger: { trigger: ph, start: 'top 72%', end: 'top 32%', toggleActions: 'play none none reverse' } })
+          .from(num, { scale: 0.85, autoAlpha: 0, duration: 0.5, ease: 'power3.out' })
+          .from(split.words, { yPercent: 120, opacity: 0, duration: 0.6, stagger: 0.05, ease: 'power3.out' }, '-=0.3')
+          .from(desc, { y: 20, opacity: 0, duration: 0.5, ease: 'power2.out' }, '-=0.35')
+          .from(bullets, { x: -20, opacity: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out' }, '-=0.25');
+      });
+
+      // progress ball travels the rail across the four phases
+      var phasesWrap = document.getElementById('method-phases');
+      var ballST = ScrollTrigger.create({
+        trigger: phasesWrap, start: 'top center', end: 'bottom center', scrub: 0.5,
+        onUpdate: function (self) { if (ball) ball.style.top = (self.progress * 100) + '%'; },
+      });
+
+      // faint background tennis ball parallax
+      var bg = document.getElementById('method-bgball');
+      var bgTween = bg && gsap.to(bg, { yPercent: -18, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } });
+
+      return function () {
+        ballST && ballST.kill();
+        bgTween && bgTween.scrollTrigger && bgTween.scrollTrigger.kill();
+        splits.forEach(function (s) { s.revert(); });
+      };
+    });
+
+    // ---------- MOBILE (<1024px): stacked cards, clip-path reveal ----------
+    mm.add('(max-width:1023px)', function () {
+      phases.forEach(function (ph) {
+        var imgIdx = +ph.dataset.img;
+        var mob = ph.querySelector('.method-mobimg');
+        if (mob) {
+          gsap.fromTo(mob, { clipPath: 'inset(100% 0 0 0)' }, {
+            clipPath: 'inset(0% 0 0 0)', duration: 1, ease: 'power3.out',
+            scrollTrigger: { trigger: mob, start: 'top 85%' },
+          });
+        }
+        gsap.from([ph.querySelector('h3'), ph.querySelector('p'), ph.querySelector('ul')], {
+          y: 24, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power2.out',
+          scrollTrigger: { trigger: ph, start: 'top 80%' },
+        });
+        ScrollTrigger.create({
+          trigger: ph, start: 'top center', end: 'bottom center',
+          onEnter: function () { mobDots.forEach(function (d) { d.classList.toggle('is-on', +d.dataset.dot === imgIdx); }); },
+          onEnterBack: function () { mobDots.forEach(function (d) { d.classList.toggle('is-on', +d.dataset.dot === imgIdx); }); },
+        });
+      });
+      return function () {};
+    });
+  })();
+
+  // ============================================================
+  // === PHASE 5: SOCIAL PROOF UPGRADE ===
+  // ============================================================
+  (function () {
+    'use strict';
+
+    var REDUCED = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var D = function (s) { return REDUCED ? 0 : s; };
+    var mm5 = gsap.matchMedia();
+    var DESKTOP = '(min-width:768px)';
+
+    // ── [1] Replace Phase 2 testimonial stagger with 3D directional entry ──
+    (function testimonialUpgrade() {
+      var cards = gsap.utils.toArray('#testimonials .tilt-card');
+      if (!cards.length) return;
+
+      // Kill Phase 2 tweens + ScrollTriggers on these cards / #testimonials
+      cards.forEach(function (c) { gsap.killTweensOf(c); });
+      var testimonialsEl = document.querySelector('#testimonials');
+      ScrollTrigger.getAll().forEach(function (st) {
+        if (testimonialsEl && st.trigger === testimonialsEl) st.kill();
+      });
+
+      if (REDUCED) {
+        gsap.set(cards, { opacity: 1, x: 0, y: 0, rotateY: 0, scale: 1, clearProps: 'transform' });
+        return;
+      }
+
+      // Initial hidden positions (x/rotateY for outer cards, y/scale for center)
+      gsap.set(cards[0], { x: -80, rotateY: -15, opacity: 0, force3D: true });
+      gsap.set(cards[1], { y: 80,  scale: 0.9,   opacity: 0, force3D: true });
+      gsap.set(cards[2], { x: 80,  rotateY: 15,  opacity: 0, force3D: true });
+
+      ScrollTrigger.create({
+        trigger: '#testimonials', start: 'top 78%', once: true,
+        onEnter: function () {
+          gsap.to(cards[0], { x: 0, rotateY: 0, opacity: 1, duration: 1,    ease: 'power3.out', delay: 0    });
+          gsap.to(cards[1], { y: 0, scale: 1,   opacity: 1, duration: 1,    ease: 'power3.out', delay: 0.15 });
+          gsap.to(cards[2], { x: 0, rotateY: 0, opacity: 1, duration: 1,    ease: 'power3.out', delay: 0.3  });
+        },
+      });
+    })();
+
+    // ── [2] 3D tilt + cursor-tracked shine (desktop ≥768px) ─────────────────
+    mm5.add(DESKTOP, function () {
+      var cards = gsap.utils.toArray('#testimonials .tilt-card');
+      var teardowns = [];
+
+      cards.forEach(function (card) {
+        var shine  = card.querySelector('.shine-overlay');
+        var others = cards.filter(function (c) { return c !== card; });
+
+        var onMove = function (e) {
+          var r  = card.getBoundingClientRect();
+          var cx = (e.clientX - r.left) / r.width  - 0.5;
+          var cy = (e.clientY - r.top)  / r.height - 0.5;
+          gsap.to(card, { rotateX: -cy * 12, rotateY: cx * 12, transformPerspective: 900, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+          if (shine) {
+            shine.style.background = 'radial-gradient(circle at ' +
+              Math.round((cx + 0.5) * 100) + '% ' + Math.round((cy + 0.5) * 100) +
+              '%, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 58%)';
+            gsap.to(shine, { opacity: 1, duration: 0.2, overwrite: 'auto' });
+          }
+          gsap.to(others, { opacity: 0.55, scale: 0.975, duration: 0.3, overwrite: 'auto' });
+        };
+
+        var onLeave = function () {
+          gsap.to(card,   { rotateX: 0, rotateY: 0, duration: 0.55, ease: 'power2.out', overwrite: 'auto' });
+          if (shine) gsap.to(shine, { opacity: 0, duration: 0.4, overwrite: 'auto' });
+          gsap.to(others, { opacity: 1, scale: 1, duration: 0.4, overwrite: 'auto' });
+        };
+
+        card.addEventListener('mousemove',  onMove);
+        card.addEventListener('mouseleave', onLeave);
+        teardowns.push(function () {
+          card.removeEventListener('mousemove',  onMove);
+          card.removeEventListener('mouseleave', onLeave);
+        });
+      });
+
+      return function () { teardowns.forEach(function (fn) { fn(); }); };
+    });
+
+    // ── [3] Star rows — staggered scale-bounce entry ─────────────────────────
+    (function starEntry() {
+      document.querySelectorAll('#testimonials .star-row').forEach(function (row) {
+        var stars = row.querySelectorAll('.star-star');
+        gsap.set(stars, { scale: 0, opacity: 0, transformOrigin: 'center center' });
+        ScrollTrigger.create({
+          trigger: row, start: 'top 84%', once: true,
+          onEnter: function () {
+            gsap.to(stars, { scale: 1, opacity: 1, duration: D(0.48), ease: 'back.out(2.5)', stagger: D(0.07) });
+          },
+        });
+      });
+    })();
+
+    // ── [4] Animated green underlines on highlighted quote phrases ───────────
+    (function quoteUnderlines() {
+      document.querySelectorAll('mark.quote-mark').forEach(function (mk) {
+        ScrollTrigger.create({
+          trigger: mk, start: 'top 87%', once: true,
+          onEnter: function () {
+            // small delay so the card entry animation plays first
+            setTimeout(function () { mk.classList.add('mark-in'); }, D(380));
+          },
+        });
+      });
+    })();
+
+    // ── [5] Stat counters — override Phase 2, add glow pulse on complete ─────
+    (function statsUpgrade() {
+      var statsEl = document.querySelector('#stats');
+      if (!statsEl) return;
+
+      // Kill Phase 2 counter trigger
+      ScrollTrigger.getAll().forEach(function (st) {
+        if (st.trigger === statsEl) st.kill();
+      });
+
+      var nums = gsap.utils.toArray('.stat-num');
+      if (!nums.length) return;
+
+      // Reset display to 0 immediately
+      nums.forEach(function (el) {
+        el.textContent = (0).toFixed(parseInt(el.getAttribute('data-dec') || '0', 10));
+      });
+
+      ScrollTrigger.create({
+        trigger: statsEl, start: 'top 80%', once: true,
+        onEnter: function () {
+          nums.forEach(function (el, i) {
+            var to  = parseFloat(el.getAttribute('data-count')) || 0;
+            var dec = parseInt(el.getAttribute('data-dec') || '0', 10);
+            var obj = { v: 0 };
+            gsap.to(obj, {
+              v: to, duration: D(2.2), ease: 'power2.out', delay: i * 0.18,
+              onUpdate:  function () { el.textContent = obj.v.toFixed(dec); },
+              onComplete: function () {
+                el.textContent = to.toFixed(dec);
+                var card = el.closest('.stat-card');
+                if (card) {
+                  card.classList.add('stat-done');
+                  setTimeout(function () { card.classList.remove('stat-done'); }, 3200);
+                }
+              },
+            });
+          });
+        },
+      });
+
+      // Stat card lift on hover (desktop)
+      mm5.add(DESKTOP, function () {
+        var scards = gsap.utils.toArray('.stat-card');
+        var hs = [];
+        scards.forEach(function (sc) {
+          var onE = function () { gsap.to(sc, { y: -6, duration: 0.3, ease: 'power2.out' }); };
+          var onL = function () { gsap.to(sc, { y:  0, duration: 0.3, ease: 'power2.out' }); };
+          sc.addEventListener('mouseenter', onE);
+          sc.addEventListener('mouseleave', onL);
+          hs.push([sc, onE, onL]);
+        });
+        return function () { hs.forEach(function (h) { h[0].removeEventListener('mouseenter', h[1]); h[0].removeEventListener('mouseleave', h[2]); }); };
+      });
+    })();
+
+    // ── [6] "As Featured In" — slow GSAP marquee loop ────────────────────────
+    (function trustMarquee() {
+      var track = document.getElementById('trust-track');
+      if (!track || REDUCED) return;
+
+      // Measure after two rAF to ensure layout is complete
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          var half = track.scrollWidth / 2;
+          if (half <= 0) return;
+          // Items are duplicated in HTML: scrolling by half loops seamlessly
+          gsap.fromTo(track, { x: 0 }, { x: -half, duration: 32, ease: 'none', repeat: -1 });
+        });
+      });
+    })();
+
+  })();
+
+  // ============================================================
+  // === PHASE 6: SMART HEADER ==================================
+  // ============================================================
+  (function () {
+    'use strict';
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+
+    var REDUCED = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var header  = document.getElementById('site-header');
+    var logo    = document.getElementById('header-logo');
+    var logoDubai = document.getElementById('logo-dubai');
+    if (!header) return;
+
+    // --- Frosted Glass ---
+    var scrolled = false;
+    function applyFrost(on) {
+      if (on === scrolled) return;
+      scrolled = on;
+      header.classList.toggle('header-scrolled', on);
+      // logo scales slightly when scrolled
+      if (!REDUCED) gsap.to(logo, { scale: on ? 0.92 : 1, duration: 0.4, ease: 'power2.out', transformOrigin: 'left center' });
+    }
+    window.addEventListener('scroll', function () {
+      applyFrost(window.scrollY > 80);
+    }, { passive: true });
+    applyFrost(window.scrollY > 80);
+
+    // --- Hide/Show header on scroll direction ---
+    var headerHidden = false;
+    var lastScrollY  = window.scrollY;
+    function hideHeader() {
+      if (headerHidden) return;
+      headerHidden = true;
+      if (REDUCED) { header.style.transform = 'translateY(-100%)'; return; }
+      gsap.to(header, { yPercent: -100, duration: 0.35, ease: 'power2.out' });
+    }
+    function showHeader() {
+      if (!headerHidden) return;
+      headerHidden = false;
+      if (REDUCED) { header.style.transform = ''; return; }
+      gsap.to(header, { yPercent: 0, duration: 0.35, ease: 'power2.out' });
+    }
+    window.addEventListener('scroll', function () {
+      var currentY  = window.scrollY;
+      var velocity  = currentY - lastScrollY;
+      if (currentY < 200) {
+        showHeader();
+      } else if (velocity > 8 && !headerHidden) {
+        hideHeader();
+      } else if (velocity < -2 && headerHidden) {
+        showHeader();
+      }
+      lastScrollY = currentY;
+    }, { passive: true });
+
+    // --- Active Nav ---
+    var navLinks = document.querySelectorAll('#desktop-nav .nav-link');
+    var sections  = ['top', 'services', 'method', 'results', 'faq', 'book'];
+    function activateNavSection(id) {
+      navLinks.forEach(function (a) {
+        var isActive = a.dataset.section === id;
+        a.classList.toggle('text-wa', isActive);
+        var dot = a.querySelector('.nav-dot-indicator');
+        if (dot) {
+          if (REDUCED) {
+            dot.style.transform = isActive ? 'translateX(-50%) scale(1)' : 'translateX(-50%) scale(0)';
+          } else {
+            gsap.to(dot, { scale: isActive ? 1 : 0, duration: 0.25, ease: isActive ? 'back.out(2)' : 'power2.in', overwrite: 'auto' });
+          }
+        }
+      });
+    }
+    sections.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 55%',
+        end:   'bottom 55%',
+        onEnter:     function () { activateNavSection(id); },
+        onEnterBack: function () { activateNavSection(id); },
+      });
+    });
+    activateNavSection('top');
+
+    // --- Header Book CTA visibility ---
+    var bookCta = document.getElementById('header-book-cta');
+    var bookSection = document.getElementById('book');
+    if (bookCta && bookSection) {
+      ScrollTrigger.create({
+        trigger: bookSection,
+        start: 'top bottom',
+        end:   'bottom top',
+        onToggle: function (self) {
+          if (REDUCED) { bookCta.style.opacity = self.isActive ? '0' : '1'; bookCta.style.pointerEvents = self.isActive ? 'none' : ''; return; }
+          gsap.to(bookCta, { opacity: self.isActive ? 0 : 1, pointerEvents: self.isActive ? 'none' : 'auto', duration: 0.3 });
+        },
+      });
+    }
+
+    // --- Logo micro-animation (load) ---
+    if (!REDUCED && typeof SplitText !== 'undefined') {
+      document.fonts.ready.then(function () {
+        var split = new SplitText(logo, { type: 'chars' });
+        gsap.from(split.chars, { opacity: 0, y: -8, duration: 0.5, stagger: 0.02, ease: 'power2.out', delay: 0.2,
+          onComplete: function () { split.revert(); } });
+      });
+    }
+    // Dubai word hover pulse
+    if (logoDubai && !REDUCED) {
+      logoDubai.addEventListener('mouseenter', function () {
+        gsap.to(logoDubai, { color: '#4ade80', duration: 0.25, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+      });
+    }
+
+    // --- Mobile Menu ---
+    var mobileMenu = document.getElementById('mobile-menu');
+    var hamburger  = document.getElementById('hamburger');
+    var ham1 = document.getElementById('ham-l1');
+    var ham2 = document.getElementById('ham-l2');
+    var ham3 = document.getElementById('ham-l3');
+    var menuOpen   = false;
+    var mobLinks   = document.querySelectorAll('#mobile-menu .mob-nav-link');
+
+    function openMenu() {
+      menuOpen = true;
+      hamburger.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      if (!REDUCED) {
+        gsap.to(mobileMenu, { x: '0%', duration: 0.4, ease: 'power3.out' });
+        gsap.to(ham1, { rotate: 45,  y: 6,  duration: 0.3 });
+        gsap.to(ham2, { opacity: 0,        duration: 0.2 });
+        gsap.to(ham3, { rotate: -45, y: -6, duration: 0.3 });
+        gsap.fromTo(mobLinks, { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.4, ease: 'power3.out', stagger: 0.07, delay: 0.15 });
+      } else {
+        mobileMenu.style.transform = 'none';
+        mobLinks.forEach(function (l) { l.style.opacity = '1'; });
+      }
+    }
+    function closeMenu() {
+      menuOpen = false;
+      hamburger.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      if (!REDUCED) {
+        gsap.to(mobileMenu, { x: '100%', duration: 0.35, ease: 'power3.in' });
+        gsap.to(ham1, { rotate: 0, y: 0, duration: 0.3 });
+        gsap.to(ham2, { opacity: 1,      duration: 0.2, delay: 0.05 });
+        gsap.to(ham3, { rotate: 0, y: 0, duration: 0.3 });
+        gsap.to(mobLinks, { opacity: 0, duration: 0.2 });
+      } else {
+        mobileMenu.style.transform = 'translateX(100%)';
+        mobLinks.forEach(function (l) { l.style.opacity = '0'; });
+      }
+    }
+    hamburger.addEventListener('click', function () { menuOpen ? closeMenu() : openMenu(); });
+    document.querySelectorAll('#mobile-menu a').forEach(function (a) {
+      a.addEventListener('click', function () { closeMenu(); });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menuOpen) closeMenu(); });
+
+    // --- Progress Dots ---
+    var dotWraps = document.querySelectorAll('#progress-dots .pdot-wrap');
+    var dotEls   = document.querySelectorAll('#progress-dots .pdot');
+    function activateDot(id) {
+      dotEls.forEach(function (d) { d.classList.toggle('active', d.dataset.pdot === id); });
+    }
+    dotWraps.forEach(function (wrap) {
+      var target = wrap.dataset.target;
+      wrap.addEventListener('click', function () {
+        var el = document.getElementById(target);
+        if (!el) return;
+        if (typeof lenis !== 'undefined' && lenis) lenis.scrollTo(el, { offset: -10 });
+        else el.scrollIntoView({ behavior: 'smooth' });
+      });
+      wrap.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wrap.click(); }
+      });
+    });
+    sections.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 55%',
+        end:   'bottom 55%',
+        onEnter:     function () { activateDot(id); },
+        onEnterBack: function () { activateDot(id); },
+      });
+    });
+    activateDot('top');
+
+    // --- Back To Top ---
+    var btt = document.getElementById('back-to-top');
+    if (btt) {
+      var bttVisible = false;
+      function updateBtt() {
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = h > 0 ? window.scrollY / h : 0;
+        var show = pct > 0.40;
+        if (show === bttVisible) return;
+        bttVisible = show;
+        if (REDUCED) {
+          btt.style.opacity = show ? '1' : '0';
+          btt.style.pointerEvents = show ? 'auto' : 'none';
+        } else {
+          gsap.to(btt, { opacity: show ? 1 : 0, scale: show ? 1 : 0.8, pointerEvents: show ? 'auto' : 'none', duration: 0.35, ease: show ? 'back.out(1.5)' : 'power2.in' });
+        }
+        btt.classList.toggle('visible', show);
+      }
+      window.addEventListener('scroll', updateBtt, { passive: true });
+      updateBtt();
+      btt.addEventListener('click', function () {
+        var top = document.getElementById('top');
+        if (typeof lenis !== 'undefined' && lenis) lenis.scrollTo(top || 0, { offset: 0 });
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>

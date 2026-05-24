@@ -187,6 +187,28 @@ tailwind.config = {
   @keyframes statPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } 50% { box-shadow: 0 0 30px 8px rgba(37,211,102,.25); } }
   .stat-card.stat-done { animation: statPulse 1.6s ease 2; }
   .trust-track { display: flex; gap: 48px; align-items: center; white-space: nowrap; will-change: transform; }
+
+  /* ===================== PHASE 7: MULTI-STEP BOOKING ===================== */
+  .bk-step { min-height: 420px; }
+  @media (max-width:767px) { .bk-step { min-height: 340px; } }
+  .level-card { cursor: pointer; transition: border-color .2s, background .2s; user-select: none; }
+  .level-card.selected { border-color: #25D366 !important; background: rgba(37,211,102,.08); }
+  .lc-check { transform: scale(0); }
+  .level-card.selected .lc-check { transform: scale(1); }
+  .cal-day { width: 100%; aspect-ratio: 1; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }
+  @media (max-width:767px) { .cal-day { font-size: 12px; } }
+  .cal-day:hover:not(.cal-disabled):not(.cal-selected) { background: rgba(37,211,102,.15); }
+  .cal-day.cal-today { box-shadow: 0 0 0 1.5px #25D366; }
+  .cal-day.cal-selected { background: #25D366 !important; color: #000 !important; font-weight: 700; }
+  .cal-day.cal-disabled { opacity: .22; cursor: not-allowed; pointer-events: none; }
+  .cal-day.cal-other { opacity: .18; pointer-events: none; }
+  .time-slot { cursor: pointer; transition: background .15s, border-color .15s, color .15s; user-select: none; }
+  .time-slot.ts-selected { background: #25D366; border-color: #25D366 !important; color: #000; }
+  .time-slot.ts-unavail { opacity: .3; cursor: not-allowed; pointer-events: none; text-decoration: line-through; }
+  .pkg-pill { cursor: pointer; transition: border-color .2s, background .2s; user-select: none; }
+  .pkg-pill.selected { border-color: #25D366 !important; background: rgba(37,211,102,.08); }
+  @keyframes bkShake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
+  .bk-shake { animation: bkShake .32s ease; }
 </style>
 </head>
 <body class="bg-bg text-fg">
@@ -800,32 +822,182 @@ tailwind.config = {
         Instant reply on WhatsApp
       </div>
     </div>
-    <form id="booking-form" data-reveal class="bg-surface border border-line/10 rounded-3xl p-6 md:p-8 space-y-4">
-      <div>
-        <label class="block text-sm text-fg/60 mb-1.5">Full name</label>
-        <input name="name" required type="text" placeholder="Your name" class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition">
-      </div>
-      <div class="grid grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm text-fg/60 mb-1.5">Level</label>
-          <select name="level" class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition">
-            <option>Junior</option><option>Adult Beginner</option><option>Adult Intermediate</option><option>Performance / Competitive</option>
-          </select>
+    <div id="booking-form" data-reveal class="bg-surface border border-line/10 rounded-3xl p-5 md:p-8 overflow-hidden">
+
+      <!-- Progress bar -->
+      <div class="flex items-center mb-6">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="bk-prog-1" class="bk-prog-seg w-7 h-7 rounded-full border-2 border-wa text-wa flex items-center justify-center text-xs font-bold leading-none">1</div>
+          <span id="bk-prog-1-lbl" class="hidden sm:block text-xs font-medium text-wa">About You</span>
         </div>
-        <div>
-          <label class="block text-sm text-fg/60 mb-1.5">Preferred day/time</label>
-          <input name="time" type="text" placeholder="e.g. Sat mornings" class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition">
+        <div id="bk-line-1" class="flex-1 h-px mx-2 bg-line/10 transition-colors duration-300"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="bk-prog-2" class="bk-prog-seg w-7 h-7 rounded-full border-2 border-line/20 text-fg/30 flex items-center justify-center text-xs font-bold leading-none">2</div>
+          <span id="bk-prog-2-lbl" class="hidden sm:block text-xs font-medium text-fg/30">Schedule</span>
+        </div>
+        <div id="bk-line-2" class="flex-1 h-px mx-2 bg-line/10 transition-colors duration-300"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="bk-prog-3" class="bk-prog-seg w-7 h-7 rounded-full border-2 border-line/20 text-fg/30 flex items-center justify-center text-xs font-bold leading-none">3</div>
+          <span id="bk-prog-3-lbl" class="hidden sm:block text-xs font-medium text-fg/30">Details</span>
         </div>
       </div>
-      <div>
-        <label class="block text-sm text-fg/60 mb-1.5">Message <span class="text-fg/30">(optional)</span></label>
-        <textarea name="note" rows="3" placeholder="Tell us about your goals…" class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition resize-none"></textarea>
+
+      <!-- ── Step 1: About You ── -->
+      <div id="bk-step-1" class="bk-step">
+        <h3 class="sr-only">Step 1: About You</h3>
+        <div class="space-y-4">
+          <div class="field-wrap">
+            <label class="block text-sm text-fg/60 mb-1.5">Full name <span class="text-red-400 text-xs">*</span></label>
+            <input id="bk-name" type="text" autocomplete="name" aria-required="true" placeholder="Your name"
+                   class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition text-fg placeholder-fg/30 text-sm">
+          </div>
+          <div>
+            <label class="block text-sm text-fg/60 mb-1.5">WhatsApp number <span class="text-fg/30 text-xs">(optional)</span></label>
+            <div class="flex items-center bg-bg border border-line/15 rounded-xl overflow-hidden focus-within:border-wa transition">
+              <span class="flex items-center gap-1 px-3 py-3 border-r border-line/15 text-sm text-fg/50 shrink-0 select-none">🇦🇪 +971</span>
+              <input id="bk-phone" type="tel" autocomplete="tel" placeholder="50 000 0000"
+                     class="flex-1 bg-transparent px-3 py-3 outline-none text-fg placeholder-fg/30 text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm text-fg/60 mb-2">Player level <span class="text-red-400 text-xs">*</span></label>
+            <div id="bk-level-grid" class="grid grid-cols-2 gap-2.5">
+              <div class="level-card relative rounded-2xl border border-line/15 p-3.5 bg-bg" data-level="junior">
+                <div class="lc-check absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-wa flex items-center justify-center">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div class="text-xl mb-1 leading-none">🎾</div>
+                <p class="text-sm font-semibold leading-tight">Junior</p>
+                <p class="text-xs text-fg/45 mt-0.5 leading-snug">Under 18, building foundations</p>
+              </div>
+              <div class="level-card relative rounded-2xl border border-line/15 p-3.5 bg-bg" data-level="adult-beginner">
+                <div class="lc-check absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-wa flex items-center justify-center">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div class="text-xl mb-1 leading-none">🏃</div>
+                <p class="text-sm font-semibold leading-tight">Adult Beginner</p>
+                <p class="text-xs text-fg/45 mt-0.5 leading-snug">New to tennis, starting fresh</p>
+              </div>
+              <div class="level-card relative rounded-2xl border border-line/15 p-3.5 bg-bg" data-level="adult-intermediate">
+                <div class="lc-check absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-wa flex items-center justify-center">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div class="text-xl mb-1 leading-none">⚡</div>
+                <p class="text-sm font-semibold leading-tight">Adult Intermediate</p>
+                <p class="text-xs text-fg/45 mt-0.5 leading-snug">Improving technique &amp; match play</p>
+              </div>
+              <div class="level-card relative rounded-2xl border border-line/15 p-3.5 bg-bg" data-level="performance">
+                <div class="lc-check absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-wa flex items-center justify-center">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div class="text-xl mb-1 leading-none">🏆</div>
+                <p class="text-sm font-semibold leading-tight">Performance</p>
+                <p class="text-xs text-fg/45 mt-0.5 leading-snug">Competitive, tournament prep</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <button type="submit" class="w-full flex items-center justify-center gap-2.5 bg-wa text-black font-semibold py-4 rounded-full hover:bg-[#1ebd5b] transition">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.207zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.612-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413z"/></svg>
-        Send on WhatsApp
-      </button>
-    </form>
+
+      <!-- ── Step 2: Schedule ── -->
+      <div id="bk-step-2" class="bk-step hidden">
+        <h3 class="sr-only">Step 2: Schedule</h3>
+        <div id="bk-calendar">
+          <div class="flex items-center justify-between mb-3">
+            <button id="bk-cal-prev" type="button" aria-label="Previous month"
+                    class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface2 transition text-fg/60">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span id="bk-cal-label" class="text-sm font-semibold"></span>
+            <button id="bk-cal-next" type="button" aria-label="Next month"
+                    class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-surface2 transition text-fg/60">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="grid grid-cols-7 mb-1" aria-hidden="true">
+            <div class="text-center text-[10px] font-semibold text-fg/35 py-1">Mo</div>
+            <div class="text-center text-[10px] font-semibold text-fg/35 py-1">Tu</div>
+            <div class="text-center text-[10px] font-semibold text-fg/35 py-1">We</div>
+            <div class="text-center text-[10px] font-semibold text-fg/35 py-1">Th</div>
+            <div class="text-center text-[10px] font-semibold text-fg/20 py-1">Fr</div>
+            <div class="text-center text-[10px] font-semibold text-fg/35 py-1">Sa</div>
+            <div class="text-center text-[10px] font-semibold text-fg/35 py-1">Su</div>
+          </div>
+          <div id="bk-cal-grid" class="grid grid-cols-7 gap-y-0.5" role="grid" aria-label="Select a date"></div>
+        </div>
+        <div id="bk-timeslots" class="hidden mt-4 pt-4 border-t border-line/10">
+          <p class="text-[10px] font-bold text-fg/35 uppercase tracking-widest mb-2">Morning</p>
+          <div id="bk-slots-morning" class="flex flex-wrap gap-1.5 mb-3"></div>
+          <p class="text-[10px] font-bold text-fg/35 uppercase tracking-widest mb-2">Afternoon</p>
+          <div id="bk-slots-afternoon" class="flex flex-wrap gap-1.5 mb-3"></div>
+          <p class="text-[10px] font-bold text-fg/35 uppercase tracking-widest mb-2">Evening</p>
+          <div id="bk-slots-evening" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- ── Step 3: Details ── -->
+      <div id="bk-step-3" class="bk-step hidden">
+        <h3 class="sr-only">Step 3: Details</h3>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm text-fg/60 mb-1.5">Notes <span class="text-fg/30 text-xs">(optional)</span></label>
+            <textarea id="bk-note" rows="2" placeholder="Goals, injuries, anything Coach should know…"
+                      class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition resize-none text-sm text-fg placeholder-fg/30"></textarea>
+          </div>
+          <div>
+            <label class="block text-sm text-fg/60 mb-2">Session type <span class="text-red-400 text-xs">*</span></label>
+            <div id="bk-pkg-grid" class="grid grid-cols-2 gap-2">
+              <div class="pkg-pill rounded-xl border border-line/15 p-3 bg-bg" data-pkg="single">
+                <p class="font-semibold text-sm leading-tight">Single Session</p>
+                <p class="text-xs text-fg/45 mt-0.5">Try it out</p>
+              </div>
+              <div class="pkg-pill rounded-xl border border-line/15 p-3 bg-bg" data-pkg="pack5">
+                <p class="font-semibold text-sm leading-tight">Pack of 5</p>
+                <p class="text-xs text-fg/45 mt-0.5">Save 10%</p>
+              </div>
+              <div class="pkg-pill rounded-xl border border-line/15 p-3 bg-bg" data-pkg="pack10">
+                <p class="font-semibold text-sm leading-tight">Pack of 10</p>
+                <p class="text-xs text-fg/45 mt-0.5">Save 20%</p>
+              </div>
+              <div class="pkg-pill rounded-xl border border-line/15 p-3 bg-bg" data-pkg="unlimited">
+                <p class="font-semibold text-sm leading-tight">Monthly Unlimited</p>
+                <p class="text-xs text-fg/45 mt-0.5">Best value</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm text-fg/60 mb-1.5">How did you hear about us?</label>
+            <select id="bk-source" class="w-full bg-bg border border-line/15 rounded-xl px-4 py-3 outline-none focus:border-wa transition text-sm text-fg appearance-none">
+              <option value="">Select…</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Google">Google</option>
+              <option value="Friend / Referral">Friend / Referral</option>
+              <option value="Walking by the court">Walking by the court</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div id="bk-summary" class="rounded-2xl bg-surface2 border border-line/10 p-4 space-y-1.5">
+            <p id="bk-sum-name" class="font-semibold text-sm text-fg"></p>
+            <p id="bk-sum-level" class="text-xs text-fg/55"></p>
+            <p id="bk-sum-datetime" class="text-xs text-fg/55"></p>
+            <p class="text-xs text-fg/30 pt-1.5 border-t border-line/10">Looks good? Send to Coach Mohammad →</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav buttons -->
+      <div class="flex items-center gap-3 mt-5 pt-4 border-t border-line/10">
+        <button id="bk-back" type="button"
+                class="hidden text-fg/55 hover:text-fg text-sm font-medium px-4 py-2.5 rounded-full border border-line/15 hover:border-line/30 transition">
+          ← Back
+        </button>
+        <button id="bk-next" type="button"
+                class="ml-auto flex items-center gap-2 bg-wa text-black font-semibold text-sm px-6 py-3 rounded-full hover:bg-[#1ebd5b] transition">
+          Next →
+        </button>
+      </div>
+
+    </div>
   </div>
 </section>
 
@@ -2355,6 +2527,392 @@ tailwind.config = {
         else window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
+  })();
+
+  // ============================================================
+  // === PHASE 7: BOOKING FORM ==================================
+  // ============================================================
+  (function () {
+    'use strict';
+    if (typeof gsap === 'undefined') return;
+    var REDUCED = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var D = function (s) { return REDUCED ? 0 : s; };
+
+    var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var LEVEL_LABELS = { 'junior':'Junior', 'adult-beginner':'Adult Beginner', 'adult-intermediate':'Adult Intermediate', 'performance':'Performance' };
+    var PKG_LABELS   = { 'single':'Single Session', 'pack5':'Pack of 5 (Save 10%)', 'pack10':'Pack of 10 (Save 20%)', 'unlimited':'Monthly Unlimited' };
+    var SLOT_GROUPS  = {
+      morning:   ['7:00 AM','8:00 AM','9:00 AM','10:00 AM'],
+      afternoon: ['4:00 PM','5:00 PM','6:00 PM'],
+      evening:   ['7:00 PM','8:00 PM']
+    };
+
+    // --- State ---
+    var S = { step:1, name:'', phone:'', level:'', date:null, time:'', pkg:'', source:'', note:'' };
+    var calYear, calMonth;
+    (function(){ var d=new Date(); calYear=d.getFullYear(); calMonth=d.getMonth(); })();
+
+    var step1   = document.getElementById('bk-step-1');
+    var step2   = document.getElementById('bk-step-2');
+    var step3   = document.getElementById('bk-step-3');
+    var btnBack = document.getElementById('bk-back');
+    var btnNext = document.getElementById('bk-next');
+    if (!step1 || !step2 || !step3 || !btnBack || !btnNext) return;
+
+    var nameEl   = document.getElementById('bk-name');
+    var phoneEl  = document.getElementById('bk-phone');
+    var noteEl   = document.getElementById('bk-note');
+    var sourceEl = document.getElementById('bk-source');
+    var STEPS    = [step1, step2, step3];
+
+    // --- Progress Bar ---
+    function updateProgress(s) {
+      [1,2,3].forEach(function(i) {
+        var seg = document.getElementById('bk-prog-' + i);
+        var lbl = document.getElementById('bk-prog-' + i + '-lbl');
+        if (!seg) return;
+        if (i < s) {
+          seg.style.cssText = 'border-color:#25D366;background:#25D366;color:#000;';
+          seg.textContent = '✓';
+          if (lbl) lbl.style.color = '#25D366';
+        } else if (i === s) {
+          seg.style.cssText = 'border-color:#25D366;background:transparent;color:#25D366;';
+          seg.textContent = String(i);
+          if (lbl) lbl.style.color = '#25D366';
+        } else {
+          seg.style.cssText = '';
+          seg.textContent = String(i);
+          if (lbl) lbl.style.color = '';
+        }
+      });
+      var l1 = document.getElementById('bk-line-1');
+      var l2 = document.getElementById('bk-line-2');
+      if (l1) l1.style.background = s > 1 ? '#25D366' : '';
+      if (l2) l2.style.background = s > 2 ? '#25D366' : '';
+    }
+
+    // --- Step Navigation ---
+    function goTo(nextIdx, dir) {
+      var curEl  = STEPS[S.step - 1];
+      var nextEl = STEPS[nextIdx];
+      S.step = nextIdx + 1;
+      updateProgress(S.step);
+      updateNav();
+      if (nextIdx === 2) { buildSummary(); }
+
+      if (REDUCED) {
+        curEl.classList.add('hidden');
+        nextEl.classList.remove('hidden');
+        return;
+      }
+      var xOut = dir > 0 ? -55 : 55;
+      var xIn  = dir > 0 ?  55 : -55;
+      gsap.to(curEl, { opacity:0, x:xOut, duration:0.26, ease:'power2.in',
+        onComplete: function() {
+          curEl.classList.add('hidden');
+          gsap.set(curEl, { x:0, opacity:1 });
+          // clear any Phase-3 stagger transforms on new step's fields
+          gsap.set(nextEl.querySelectorAll('input,select,textarea'), { clearProps:'opacity,transform,y' });
+          nextEl.classList.remove('hidden');
+          gsap.fromTo(nextEl, { opacity:0, x:xIn }, { opacity:1, x:0, duration:0.3, ease:'power2.out' });
+          if (nextIdx === 2) animateSummary();
+        }
+      });
+    }
+
+    function updateNav() {
+      var s = S.step;
+      btnBack.classList.toggle('hidden', s === 1);
+      if (s === 3) {
+        btnNext.innerHTML = '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.207zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.612-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413z"/></svg> Send on WhatsApp';
+      } else {
+        btnNext.innerHTML = 'Next →';
+      }
+    }
+
+    // --- Validation ---
+    function shake(el) {
+      el.classList.add('bk-shake');
+      var origBorder = el.style.borderColor;
+      el.style.borderColor = '#ef4444';
+      setTimeout(function() { el.classList.remove('bk-shake'); el.style.borderColor = origBorder; }, 420);
+    }
+
+    function validateStep(s) {
+      if (s === 1) {
+        var ok = true;
+        S.name  = nameEl  ? nameEl.value.trim()  : '';
+        S.phone = phoneEl ? phoneEl.value.trim()  : '';
+        if (S.name.length < 2) { if (nameEl) shake(nameEl); ok = false; }
+        if (!S.level) {
+          var g = document.getElementById('bk-level-grid');
+          if (g) { g.classList.add('bk-shake'); setTimeout(function(){ g.classList.remove('bk-shake'); }, 420); }
+          ok = false;
+        }
+        return ok;
+      }
+      if (s === 2) {
+        var ok = true;
+        if (!S.date) {
+          var cal = document.getElementById('bk-calendar');
+          if (cal) { cal.classList.add('bk-shake'); setTimeout(function(){ cal.classList.remove('bk-shake'); }, 420); }
+          ok = false;
+        }
+        if (!S.time) {
+          var ts = document.getElementById('bk-timeslots');
+          if (ts && !ts.classList.contains('hidden')) {
+            ts.classList.add('bk-shake'); setTimeout(function(){ ts.classList.remove('bk-shake'); }, 420);
+          }
+          ok = false;
+        }
+        return ok;
+      }
+      if (s === 3) {
+        if (!S.pkg) {
+          var pg = document.getElementById('bk-pkg-grid');
+          if (pg) { pg.classList.add('bk-shake'); setTimeout(function(){ pg.classList.remove('bk-shake'); }, 420); }
+          return false;
+        }
+        return true;
+      }
+      return true;
+    }
+
+    btnNext.addEventListener('click', function() {
+      if (S.step < 3) {
+        if (!validateStep(S.step)) return;
+        goTo(S.step, 1);
+      } else {
+        submitForm();
+      }
+    });
+
+    btnBack.addEventListener('click', function() {
+      if (S.step > 1) goTo(S.step - 2, -1);
+    });
+
+    // Level cards
+    document.querySelectorAll('#bk-level-grid .level-card').forEach(function(card) {
+      card.addEventListener('click', function() {
+        document.querySelectorAll('#bk-level-grid .level-card').forEach(function(c) {
+          c.classList.remove('selected');
+          gsap.set(c.querySelector('.lc-check'), { scale:0 });
+        });
+        card.classList.add('selected');
+        S.level = card.dataset.level;
+        var chk = card.querySelector('.lc-check');
+        if (!REDUCED) gsap.fromTo(chk, { scale:0 }, { scale:1, duration:0.3, ease:'back.out(2.2)' });
+        else gsap.set(chk, { scale:1 });
+      });
+    });
+
+    // Package pills
+    document.querySelectorAll('#bk-pkg-grid .pkg-pill').forEach(function(pill) {
+      pill.addEventListener('click', function() {
+        document.querySelectorAll('#bk-pkg-grid .pkg-pill').forEach(function(p) { p.classList.remove('selected'); });
+        pill.classList.add('selected');
+        S.pkg = pill.dataset.pkg;
+        buildSummary();
+      });
+    });
+
+    // --- Calendar ---
+    function renderCalendar(year, month) {
+      var label = document.getElementById('bk-cal-label');
+      var grid  = document.getElementById('bk-cal-grid');
+      if (!label || !grid) return;
+
+      label.textContent = MONTHS[month] + ' ' + year;
+      grid.innerHTML = '';
+
+      var today = new Date(); today.setHours(0,0,0,0);
+      var firstDay   = new Date(year, month, 1);
+      var totalDays  = new Date(year, month + 1, 0).getDate();
+      var prevTotal  = new Date(year, month, 0).getDate();
+      var startOffset = (firstDay.getDay() + 6) % 7; // Mon-first
+
+      // Leading filler days
+      for (var p = 0; p < startOffset; p++) {
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'cal-day cal-other'; btn.disabled = true;
+        btn.textContent = prevTotal - startOffset + 1 + p;
+        grid.appendChild(btn);
+      }
+
+      // Current month
+      for (var day = 1; day <= totalDays; day++) {
+        var date   = new Date(year, month, day); date.setHours(0,0,0,0);
+        var dow    = date.getDay();
+        var isFri  = dow === 5;
+        var isPast = date < today;
+        var disabled = isPast || isFri;
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', day + ' ' + MONTHS[month] + ' ' + year);
+        btn.dataset.ts = date.getTime();
+
+        var cls = 'cal-day';
+        if (disabled) cls += ' cal-disabled';
+        if (!isPast && !isFri && date.getTime() === today.getTime()) cls += ' cal-today';
+        if (S.date && date.getTime() === S.date.getTime()) cls += ' cal-selected';
+        btn.className = cls;
+        btn.textContent = day;
+
+        if (!disabled) {
+          (function(d) {
+            btn.addEventListener('click', function(e) {
+              S.date = d; S.time = '';
+              renderCalendar(calYear, calMonth);
+              showTimeSlots();
+              if (!REDUCED) gsap.fromTo(e.currentTarget, { scale:0.72 }, { scale:1, duration:0.38, ease:'back.out(2.5)' });
+            });
+          })(date);
+        }
+        grid.appendChild(btn);
+      }
+
+      // Trailing filler
+      var used = startOffset + totalDays;
+      var trail = used % 7 === 0 ? 0 : 7 - (used % 7);
+      for (var t = 1; t <= trail; t++) {
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'cal-day cal-other'; btn.disabled = true;
+        btn.textContent = t;
+        grid.appendChild(btn);
+      }
+    }
+
+    // Keyboard navigation on calendar
+    document.addEventListener('keydown', function(e) {
+      if (S.step !== 2) return;
+      if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      var base = S.date ? new Date(S.date.getTime()) : new Date();
+      base.setHours(0,0,0,0);
+      var delta = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' ? -7 : 7;
+      var next = new Date(base.getTime() + delta * 86400000);
+      var today = new Date(); today.setHours(0,0,0,0);
+      if (next < today || next.getDay() === 5) return;
+      S.date = next; S.time = '';
+      calYear = next.getFullYear(); calMonth = next.getMonth();
+      renderCalendar(calYear, calMonth);
+      showTimeSlots();
+    });
+
+    var calPrev = document.getElementById('bk-cal-prev');
+    var calNext = document.getElementById('bk-cal-next');
+    if (calPrev) calPrev.addEventListener('click', function() {
+      calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar(calYear, calMonth);
+    });
+    if (calNext) calNext.addEventListener('click', function() {
+      calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar(calYear, calMonth);
+    });
+
+    renderCalendar(calYear, calMonth);
+
+    // --- Time Slots ---
+    function showTimeSlots() {
+      var wrap = document.getElementById('bk-timeslots');
+      if (!wrap) return;
+      var isFri = S.date && S.date.getDay() === 5;
+      var firstRender = wrap.classList.contains('hidden');
+
+      ['morning','afternoon','evening'].forEach(function(grp) {
+        var cont = document.getElementById('bk-slots-' + grp);
+        if (!cont) return;
+        cont.innerHTML = '';
+        SLOT_GROUPS[grp].forEach(function(slot) {
+          var btn = document.createElement('button');
+          btn.type = 'button'; btn.textContent = slot;
+          var cls = 'time-slot rounded-full border border-line/15 px-3.5 py-1.5 text-sm bg-bg';
+          if (isFri) cls += ' ts-unavail';
+          if (!isFri && S.time === slot) cls += ' ts-selected';
+          btn.className = cls;
+          if (!isFri) {
+            btn.addEventListener('click', function() {
+              S.time = slot;
+              document.querySelectorAll('#bk-timeslots .time-slot').forEach(function(b) { b.classList.remove('ts-selected'); });
+              btn.classList.add('ts-selected');
+            });
+          }
+          cont.appendChild(btn);
+        });
+      });
+
+      if (firstRender) {
+        wrap.classList.remove('hidden');
+        if (!REDUCED) {
+          gsap.from(wrap.querySelectorAll('.time-slot'), { opacity:0, y:14, duration:0.3, stagger:0.04, ease:'power2.out' });
+        }
+      }
+    }
+
+    // --- Summary ---
+    function formatDate(d) {
+      if (!d) return '—';
+      var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      return days[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    }
+
+    function buildSummary() {
+      S.note   = noteEl   ? noteEl.value.trim()  : '';
+      S.source = sourceEl ? sourceEl.value        : '';
+      var sn = document.getElementById('bk-sum-name');
+      var sl = document.getElementById('bk-sum-level');
+      var sd = document.getElementById('bk-sum-datetime');
+      if (sn) sn.textContent = S.name || '—';
+      if (sl) sl.textContent = (LEVEL_LABELS[S.level] || S.level) + (S.pkg ? ' · ' + PKG_LABELS[S.pkg] : '');
+      if (sd) sd.textContent = '📅 ' + formatDate(S.date) + '  ⏰ ' + (S.time || '—');
+    }
+
+    function animateSummary() {
+      if (REDUCED) return;
+      var sum = document.getElementById('bk-summary');
+      if (!sum) return;
+      var rows = sum.querySelectorAll('p');
+      gsap.from(sum,  { opacity:0, y:12, duration:0.35, ease:'power2.out', delay:0.18 });
+      gsap.from(rows, { opacity:0, y:6,  duration:0.3,  stagger:0.07, ease:'power2.out', delay:0.26 });
+    }
+
+    // --- WhatsApp Submit ---
+    function submitForm() {
+      S.note   = noteEl   ? noteEl.value.trim() : '';
+      S.source = sourceEl ? sourceEl.value       : '';
+      if (!validateStep(3)) return;
+
+      var origHTML = btnNext.innerHTML;
+      var win = window.open('', '_blank');
+      btnNext.disabled = true;
+      btnNext.innerHTML = '<span class="spinner" style="border-color:rgba(0,0,0,.3);border-top-color:#000;"></span>';
+
+      setTimeout(function() {
+        btnNext.innerHTML = '<span style="display:inline-flex;align-items:center;gap:.35rem;">✓ Opening WhatsApp…</span>';
+        setTimeout(function() {
+          var msg = 'Hi Coach Mohammad! 👋\n\n'
+            + "I'd like to book a tennis session:\n\n"
+            + '👤 Name: '    + S.name + '\n'
+            + '📱 Phone: '   + (S.phone ? '+971 ' + S.phone : 'Not provided') + '\n'
+            + '🎾 Level: '   + (LEVEL_LABELS[S.level] || S.level) + '\n'
+            + '📅 Date: '    + formatDate(S.date) + '\n'
+            + '⏰ Time: '    + S.time + '\n'
+            + '📦 Package: ' + (PKG_LABELS[S.pkg] || S.pkg) + '\n'
+            + (S.source ? '📣 Source: '  + S.source + '\n' : '')
+            + '\n💬 Notes: ' + (S.note || 'No additional notes') + '\n\n'
+            + 'Looking forward to training with you!';
+          var url = 'https://wa.me/971500000000?text=' + encodeURIComponent(msg);
+          if (win) win.location = url; else window.location.href = url;
+          btnNext.innerHTML = origHTML;
+          btnNext.disabled  = false;
+        }, 480);
+      }, 380);
+    }
+
+    // init
+    updateProgress(1);
+    updateNav();
   })();
 </script>
 
